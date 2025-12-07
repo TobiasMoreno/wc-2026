@@ -1,0 +1,125 @@
+@if (match()) {
+  <p-dialog 
+    [visible]="visible()" 
+    [modal]="true" 
+    [style]="{ width: '90vw', maxWidth: '600px' }"
+    [header]="match()!.homeTeam.name + ' vs ' + match()!.awayTeam.name"
+    (onShow)="onShow()"
+    (onHide)="onHide()">
+    
+    <div class="flex flex-col gap-6">
+      <!-- Información del partido -->
+      <div class="flex flex-col gap-4 p-4 bg-gray-50 rounded-lg">
+        <div class="flex items-center gap-2 text-sm">
+          <i class="pi pi-calendar text-gray-600"></i>
+          <span class="text-gray-700">{{ worldCupService.formatDate(match()!.dateTime) }}</span>
+        </div>
+        <div class="flex items-center gap-2 text-sm">
+          <i class="pi pi-map-marker text-gray-600"></i>
+          <span class="text-gray-700">{{ match()!.stadium.name }}</span>
+        </div>
+        <div class="flex items-center gap-2 text-sm">
+          <i class="pi pi-building text-gray-600"></i>
+          <span class="text-gray-700">{{ match()!.stadium.city }}, {{ match()!.stadium.country }}</span>
+        </div>
+        <div class="flex items-center gap-2 text-sm">
+          <i class="pi pi-users text-gray-600"></i>
+          <span class="text-gray-700">Capacidad: {{ match()!.stadium.capacity.toLocaleString() }}</span>
+        </div>
+        @if (match()!.group) {
+          <div class="flex items-center gap-2 text-sm">
+            <i class="pi pi-list text-gray-600"></i>
+            <span class="text-gray-700">Grupo {{ match()!.group }}</span>
+          </div>
+        }
+        @if (match()!.round) {
+          <div class="flex items-center gap-2 text-sm">
+            <i class="pi pi-trophy text-gray-600"></i>
+            <span class="text-gray-700">{{ match()!.round }}</span>
+          </div>
+        }
+      </div>
+
+      <!-- Formulario de resultado -->
+      <div class="flex flex-col gap-4">
+        <h3 class="text-lg font-semibold">Resultado</h3>
+        
+        <div class="flex items-center gap-4">
+          <!-- Equipo Local -->
+          <div class="flex-1 flex flex-col gap-2">
+            <label class="text-sm font-medium">{{ match()!.homeTeam.name }}</label>
+            <p-inputNumber 
+              [(ngModel)]="homeScore" 
+              [showButtons]="true" 
+              [min]="0"
+              [max]="20"
+              [placeholder]="'Goles'"
+              styleClass="w-full">
+            </p-inputNumber>
+          </div>
+
+          <span class="text-2xl font-bold self-end pb-2">-</span>
+
+          <!-- Equipo Visitante -->
+          <div class="flex-1 flex flex-col gap-2">
+            <label class="text-sm font-medium">{{ match()!.awayTeam.name }}</label>
+            <p-inputNumber 
+              [(ngModel)]="awayScore" 
+              [showButtons]="true" 
+              [min]="0"
+              [max]="20"
+              [placeholder]="'Goles'"
+              styleClass="w-full">
+            </p-inputNumber>
+          </div>
+        </div>
+
+        <!-- Penales (solo para fases eliminatorias) -->
+        @if (match()!.phase !== 'group') {
+          <div class="flex items-center gap-4 mt-4 pt-4 border-t">
+            <div class="flex-1 flex flex-col gap-2">
+              <label class="text-sm font-medium">Penales {{ match()!.homeTeam.name }}</label>
+              <p-inputNumber 
+                [(ngModel)]="homePenalties" 
+                [showButtons]="true" 
+                [min]="0"
+                [max]="10"
+                [placeholder]="'Penales'"
+                styleClass="w-full">
+              </p-inputNumber>
+            </div>
+
+            <span class="text-2xl font-bold self-end pb-2">-</span>
+
+            <div class="flex-1 flex flex-col gap-2">
+              <label class="text-sm font-medium">Penales {{ match()!.awayTeam.name }}</label>
+              <p-inputNumber 
+                [(ngModel)]="awayPenalties" 
+                [showButtons]="true" 
+                [min]="0"
+                [max]="10"
+                [placeholder]="'Penales'"
+                styleClass="w-full">
+              </p-inputNumber>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <ng-template pTemplate="footer">
+      <p-button 
+        label="Cancelar" 
+        icon="pi pi-times" 
+        [text]="true"
+        (onClick)="onHide()">
+      </p-button>
+      <p-button 
+        label="Guardar" 
+        icon="pi pi-check" 
+        (onClick)="saveResult()">
+      </p-button>
+    </ng-template>
+  </p-dialog>
+}
+

@@ -1,0 +1,42 @@
+@if (viewMode() === 'accordion') {
+  <p-accordion [multiple]="true">
+    @for (phase of phases; track phase.id) {
+      @if (getPhaseMatches(phase.id).length > 0) {
+        <p-accordionTab [header]="phase.displayName">
+          <div class="flex flex-col gap-4">
+            @for (match of getPhaseMatches(phase.id); track match.id) {
+              <app-match-card 
+                [match]="match"
+                [showDetails]="true"
+                (onViewDetails)="handleViewDetails($event)">
+              </app-match-card>
+            }
+          </div>
+        </p-accordionTab>
+      }
+    }
+  </p-accordion>
+} @else {
+  <!-- Vista de bracket tipo torneo -->
+  <div class="bracket-view flex flex-col gap-8">
+    @for (phase of phases; track phase.id) {
+      @if (getPhaseMatches(phase.id).length > 0) {
+        <div class="bracket-phase">
+          <h2 class="text-2xl font-bold mb-4 text-center">{{ phase.displayName }}</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            @for (match of getPhaseMatches(phase.id); track match.id) {
+              <div class="bracket-match">
+                <app-match-card 
+                  [match]="match"
+                  [showDetails]="true"
+                  (onViewDetails)="handleViewDetails($event)">
+                </app-match-card>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    }
+  </div>
+}
+

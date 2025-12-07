@@ -1,0 +1,78 @@
+<p-sidebar 
+  [visible]="visible()" 
+  (visibleChange)="visibleChange.emit($event)"
+  position="right" 
+  [modal]="true"
+  [style]="{ width: '90vw', maxWidth: '400px' }"
+  (onHide)="onHide()">
+  <ng-template pTemplate="header">
+    <div class="flex items-center gap-2">
+      <i class="pi pi-filter"></i>
+      <span class="font-semibold text-lg">Filtros</span>
+    </div>
+  </ng-template>
+
+  <div class="flex flex-col gap-6">
+    <!-- Filtro por Equipo -->
+    <div class="flex flex-col gap-2">
+      <label class="text-sm font-medium">Equipo</label>
+      <p-dropdown 
+        [ngModel]="selectedTeam()"
+        (ngModelChange)="selectedTeam.set($event); onFilterChange()"
+        [options]="teamOptions()"
+        placeholder="Seleccionar equipo"
+        [showClear]="true"
+        styleClass="w-full">
+      </p-dropdown>
+    </div>
+
+    <!-- Filtro por Estadio -->
+    <div class="flex flex-col gap-2">
+      <label class="text-sm font-medium">Estadio</label>
+      <p-dropdown 
+        [ngModel]="selectedStadium()"
+        (ngModelChange)="selectedStadium.set($event); onFilterChange()"
+        [options]="stadiumOptions()"
+        placeholder="Seleccionar estadio"
+        [showClear]="true"
+        styleClass="w-full">
+      </p-dropdown>
+    </div>
+
+    <!-- Filtro por Ciudad -->
+    <div class="flex flex-col gap-2">
+      <label class="text-sm font-medium">Ciudad</label>
+      <p-dropdown 
+        [ngModel]="selectedCity()"
+        (ngModelChange)="selectedCity.set($event); onFilterChange()"
+        [options]="cityOptions()"
+        placeholder="Seleccionar ciudad"
+        [showClear]="true"
+        styleClass="w-full">
+      </p-dropdown>
+    </div>
+
+    <!-- Filtro por Fase -->
+    <div class="flex flex-col gap-2">
+      <label class="text-sm font-medium">Fase del Torneo</label>
+      <p-dropdown 
+        [ngModel]="selectedPhase()"
+        (ngModelChange)="selectedPhase.set($event); onFilterChange()"
+        [options]="phaseOptions()"
+        placeholder="Seleccionar fase"
+        [showClear]="true"
+        styleClass="w-full">
+      </p-dropdown>
+    </div>
+
+    <!-- Botón limpiar filtros -->
+    <p-button 
+      label="Limpiar Filtros" 
+      icon="pi pi-refresh" 
+      [outlined]="true"
+      (onClick)="clearFilters()"
+      styleClass="w-full">
+    </p-button>
+  </div>
+</p-sidebar>
+

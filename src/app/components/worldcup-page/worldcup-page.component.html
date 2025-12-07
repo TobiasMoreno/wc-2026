@@ -1,0 +1,102 @@
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+  <!-- Header -->
+  <app-header
+    (searchChange)="onSearchChange($event)"
+    (filtersToggle)="onFiltersToggle()">
+  </app-header>
+
+  <!-- Contenido principal -->
+  <main class="container mx-auto px-4 py-8">
+    <!-- Controles de vista -->
+    <div class="flex justify-between items-center mb-6">
+      <h2 class="text-3xl font-bold text-gray-800 dark:text-white">
+        Partidos del Mundial 2026
+      </h2>
+      <div class="flex gap-2">
+        <p-button
+          [label]="viewMode() === 'accordion' ? 'Vista Bracket' : 'Vista Acordeón'"
+          [icon]="viewMode() === 'accordion' ? 'pi pi-sitemap' : 'pi pi-list'"
+          (onClick)="toggleViewMode()"
+          [outlined]="true">
+        </p-button>
+      </div>
+    </div>
+
+    <!-- Tabs para Fase de Grupos y Eliminatoria -->
+    <p-tabView>
+      <!-- Tab Fase de Grupos -->
+      <p-tabPanel header="Fase de Grupos">
+        @if (groupMatches().length > 0) {
+          <app-group-list
+            [matches]="groupMatches()"
+            (onViewDetails)="onViewMatchDetails($event)">
+          </app-group-list>
+        } @else {
+          <div class="text-center py-12">
+            <i class="pi pi-info-circle text-4xl text-gray-400 mb-4"></i>
+            <p class="text-gray-600 dark:text-gray-400">
+              No se encontraron partidos con los filtros aplicados.
+            </p>
+          </div>
+        }
+      </p-tabPanel>
+
+      <!-- Tab Fase Eliminatoria -->
+      <p-tabPanel header="Fase Eliminatoria">
+        @if (knockoutMatches().length > 0) {
+          <app-knockout-bracket
+            [matches]="knockoutMatches()"
+            [viewMode]="viewMode()"
+            (onViewDetails)="onViewMatchDetails($event)">
+          </app-knockout-bracket>
+        } @else {
+          <div class="text-center py-12">
+            <i class="pi pi-info-circle text-4xl text-gray-400 mb-4"></i>
+            <p class="text-gray-600 dark:text-gray-400">
+              No se encontraron partidos con los filtros aplicados.
+            </p>
+          </div>
+        }
+      </p-tabPanel>
+
+      <!-- Tab Todos los Partidos -->
+      <p-tabPanel header="Todos los Partidos">
+        @if (filteredMatches().length > 0) {
+          <div class="flex flex-col gap-4">
+            @for (match of filteredMatches(); track match.id) {
+              <app-match-card
+                [match]="match"
+                [showDetails]="true"
+                (onViewDetails)="onViewMatchDetails($event)">
+              </app-match-card>
+            }
+          </div>
+        } @else {
+          <div class="text-center py-12">
+            <i class="pi pi-info-circle text-4xl text-gray-400 mb-4"></i>
+            <p class="text-gray-600 dark:text-gray-400">
+              No se encontraron partidos con los filtros aplicados.
+            </p>
+          </div>
+        }
+      </p-tabPanel>
+    </p-tabView>
+
+    <!-- Panel de filtros -->
+    <app-filters-panel
+      [visible]="filtersVisible()"
+      (visibleChange)="filtersVisible.set($event)"
+      (filtersChanged)="onFiltersChange($event)">
+    </app-filters-panel>
+
+    <!-- Dialog de detalles del partido -->
+    @if (selectedMatch()) {
+      <app-match-dialog
+        [visible]="dialogVisible()"
+        [match]="selectedMatch()!"
+        (visibleChange)="onDialogVisibilityChange($event)">
+      </app-match-dialog>
+    }
+  </main>
+</div>
+
