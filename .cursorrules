@@ -1,0 +1,60 @@
+# Cursor Rules para WC-2026
+
+## Contexto del Proyecto
+Este es un proyecto Angular 19 para un "Prode Mundial de Fútbol 2026" (pronóstico del Mundial de Fútbol 2026). El proyecto utiliza:
+- Angular 19 con standalone components
+- Tailwind CSS 4 para estilos
+- TypeScript 5.7
+- Desplegado en Netlify
+
+## Reglas de Desarrollo
+
+### Angular
+- Usa standalone components (no NgModules)
+- Importa directamente las dependencias necesarias en cada componente
+- Usa signals para el manejo de estado reactivo cuando sea apropiado
+- Prefiere el nuevo control flow de Angular (@if, @for, @switch) en lugar de *ngIf, *ngFor
+- Usa inyección de dependencias con la función `inject()`
+- Mantén los componentes pequeños y enfocados en una sola responsabilidad
+
+### TypeScript
+- Usa tipos estrictos, evita `any`
+- Prefiere interfaces para definir tipos de objetos
+- Usa `const` para valores inmutables, `let` solo cuando sea necesario
+- Aplica el principio DRY (Don't Repeat Yourself)
+
+### Tailwind CSS
+- Usa clases de Tailwind CSS para todos los estilos
+- Evita estilos inline o archivos CSS personalizados a menos que sea absolutamente necesario
+- Usa las utilidades de Tailwind para responsive design (sm:, md:, lg:, xl:, 2xl:)
+- Mantén un diseño consistente usando el sistema de diseño de Tailwind
+
+### Estructura de Archivos
+- Organiza los componentes en carpetas con su nombre
+- Cada componente debe tener su propio archivo .ts, .html y .css (si es necesario)
+- Usa nombres descriptivos y en camelCase para componentes y archivos
+
+### Código
+- Escribe código limpio y legible
+- Comenta solo cuando sea necesario para explicar lógica compleja
+- Mantén las funciones pequeñas y con un propósito claro
+- Usa nombres descriptivos para variables y funciones
+
+### HTML/Templates
+- Usa atributos semánticos de HTML5
+- Mantén la accesibilidad en mente (aria-labels, roles, etc.)
+- Usa el nuevo control flow de Angular (@if, @for, @switch)
+
+### Performance
+- Evita crear funciones dentro de los templates
+- Usa OnPush change detection cuando sea posible
+- Optimiza las imágenes y recursos estáticos
+
+### Testing
+- Escribe tests unitarios para lógica compleja
+- Mantén los componentes testeables
+
+### Git
+- Escribe commits descriptivos
+- Mantén el código en un estado funcional antes de hacer commit
+
