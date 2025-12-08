@@ -1,7 +1,7 @@
 import { Component, signal, computed, OnInit, effect, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TabViewModule } from 'primeng/tabview';
+import { TabsModule } from 'primeng/tabs';
 import { ButtonModule } from 'primeng/button';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { MessageModule } from 'primeng/message';
@@ -14,6 +14,8 @@ import { KnockoutBracketComponent } from '../knockout-bracket/knockout-bracket.c
 import { MatchDialogComponent } from '../match-dialog/match-dialog.component';
 import { MatchCardComponent } from "../match-card/match-card.component";
 import { UserBetCardComponent } from '../user-bet-card/user-bet-card.component';
+import { RankingComponent } from '../ranking/ranking.component';
+import { UserBetsComponent } from '../user-bets/user-bets.component';
 import { HeaderService } from '../../services/header.service';
 import { mapApiMatchesToMatches, mapApiUserMatchResultsToUserMatchResults } from '../../mappers/match.mapper';
 import { UserMatchResult } from '../../models/user-match-result.model';
@@ -24,7 +26,7 @@ import { UserMatchResult } from '../../models/user-match-result.model';
   imports: [
     CommonModule,
     FormsModule,
-    TabViewModule,
+    TabsModule,
     ButtonModule,
     ProgressSpinnerModule,
     MessageModule,
@@ -33,7 +35,8 @@ import { UserMatchResult } from '../../models/user-match-result.model';
     KnockoutBracketComponent,
     MatchDialogComponent,
     MatchCardComponent,
-    UserBetCardComponent
+    RankingComponent,
+    UserBetsComponent
 ],
   templateUrl: './worldcup-page.component.html',
   styleUrl: './worldcup-page.component.css'
@@ -122,13 +125,11 @@ export class WorldcupPageComponent implements OnInit {
   // Separar partidos de grupo y eliminatorios
   groupMatches = computed(() => {
     const matches = this.filteredMatches().filter(m => m.phase === 'group');
-    console.log('Group matches computed:', matches.length, matches.map(m => ({ id: m.id, phase: m.phase })));
     return matches;
   });
 
   knockoutMatches = computed(() => {
     const matches = this.filteredMatches().filter(m => m.phase !== 'group');
-    console.log('Knockout matches computed:', matches.length);
     return matches;
   });
 
@@ -158,16 +159,8 @@ export class WorldcupPageComponent implements OnInit {
     this.matchService.getMatches().subscribe({
       next: (response) => {
         if (response.success && response.data) {
-          console.log('Raw API response:', response.data);
           const matches = mapApiMatchesToMatches(response.data);
-          console.log('Mapped matches:', matches);
           this.allMatches.set(matches);
-          // Log después de establecer allMatches para que los computed se actualicen
-          setTimeout(() => {
-            console.log('All matches set:', this.allMatches().length);
-            console.log('Group matches:', this.groupMatches().length, this.groupMatches());
-            console.log('Filtered matches:', this.filteredMatches().length, this.filteredMatches());
-          }, 0);
         } else {
           this.error.set(response.message || 'Error al cargar los partidos');
         }

@@ -1,0 +1,445 @@
+.bracket-container {
+  width: 100%;
+  padding: 2rem 0;
+}
+
+/* Header con título y navegación */
+.bracket-header {
+  margin-bottom: 2rem;
+  padding: 0 1rem;
+}
+
+.bracket-main-title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 1.5rem;
+  text-align: left;
+}
+
+.dark .bracket-main-title {
+  color: #f9fafb;
+}
+
+.phase-navigation {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+  scrollbar-width: thin;
+}
+
+.phase-navigation::-webkit-scrollbar {
+  height: 6px;
+}
+
+.phase-navigation::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+}
+
+.phase-navigation::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 3px;
+}
+
+.dark .phase-navigation::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.dark .phase-navigation::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.phase-tabs {
+  display: flex;
+  gap: 0.5rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.phase-tab {
+  padding: 0.75rem 1.5rem;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.phase-tab:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #ffffff;
+}
+
+.phase-tab.active {
+  background: #22c55e;
+  border-color: #22c55e;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.dark .phase-tab {
+  background: rgba(31, 41, 55, 0.6);
+  border-color: rgba(75, 85, 99, 0.5);
+  color: rgba(249, 250, 251, 0.8);
+}
+
+.dark .phase-tab:hover {
+  background: rgba(31, 41, 55, 0.8);
+  border-color: rgba(75, 85, 99, 0.7);
+  color: #f9fafb;
+}
+
+.dark .phase-tab.active {
+  background: #22c55e;
+  border-color: #22c55e;
+  color: #ffffff;
+}
+
+.nav-arrow {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  color: rgba(255, 255, 255, 0.8);
+  cursor: pointer;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.nav-arrow:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #ffffff;
+}
+
+.nav-arrow:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.dark .nav-arrow {
+  background: rgba(31, 41, 55, 0.6);
+  border-color: rgba(75, 85, 99, 0.5);
+  color: rgba(249, 250, 251, 0.8);
+}
+
+.dark .nav-arrow:hover {
+  background: rgba(31, 41, 55, 0.8);
+  border-color: rgba(75, 85, 99, 0.7);
+  color: #f9fafb;
+}
+
+.bracket-content {
+  width: 100%;
+}
+
+/* Cuando hay una fase seleccionada, centrar el contenido y hacerlo más detallado */
+.bracket-content .bracket-view {
+  justify-content: center;
+}
+
+/* Estilos para cuando se muestra una sola fase (navegación activa) */
+.bracket-content .bracket-view .bracket-round {
+  min-width: 280px;
+}
+
+.bracket-content .bracket-view .bracket-round .match-box {
+  min-width: 280px;
+  padding: 1rem;
+}
+
+.bracket-content .bracket-view .bracket-round .team-name {
+  font-size: 1rem;
+}
+
+.bracket-content .bracket-view .bracket-round .team-flag {
+  width: 28px;
+  height: 28px;
+}
+
+.bracket-view {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 2rem;
+  min-width: fit-content;
+  padding: 2rem;
+  position: relative;
+}
+
+.bracket-round {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 200px;
+  position: relative;
+}
+
+.bracket-round::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: -1rem;
+  width: 2rem;
+  height: 100%;
+  border-right: 2px solid rgba(34, 197, 94, 0.3);
+  border-top: 2px solid rgba(34, 197, 94, 0.3);
+  border-bottom: 2px solid rgba(34, 197, 94, 0.3);
+  z-index: 0;
+}
+
+.bracket-round:last-child::before {
+  display: none;
+}
+
+.round-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #22c55e;
+  margin-bottom: 1.5rem;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.bracket-matches {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  position: relative;
+  z-index: 1;
+}
+
+.bracket-match-item {
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.bracket-match-item:hover {
+  transform: translateY(-2px);
+}
+
+.bracket-match-item:hover .match-box {
+  box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+}
+
+.match-box {
+  background: white;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 0.75rem;
+  min-width: 200px;
+  transition: all 0.2s;
+}
+
+.dark .match-box {
+  background: #1f2937;
+  border-color: #374151;
+}
+
+.final-box {
+  border-color: #fbbf24;
+  border-width: 3px;
+  background: linear-gradient(135deg, #fef3c7 0%, #ffffff 100%);
+}
+
+.dark .final-box {
+  background: linear-gradient(135deg, #78350f 0%, #1f2937 100%);
+  border-color: #fbbf24;
+}
+
+.team-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border-radius: 4px;
+  margin-bottom: 0.25rem;
+  transition: background-color 0.2s;
+}
+
+.team-row:hover {
+  background-color: rgba(34, 197, 94, 0.1);
+}
+
+.dark .team-row:hover {
+  background-color: rgba(34, 197, 94, 0.2);
+}
+
+.team-row:last-child {
+  margin-bottom: 0;
+}
+
+.team-flag {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.team-name {
+  flex: 1;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #1f2937;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dark .team-name {
+  color: #f9fafb;
+}
+
+.team-score {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #22c55e;
+  min-width: 24px;
+  text-align: right;
+}
+
+.match-info {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid #e5e7eb;
+  text-align: center;
+}
+
+.dark .match-info {
+  border-top-color: #374151;
+}
+
+.match-date {
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+.dark .match-date {
+  color: #9ca3af;
+}
+
+.final-match .match-box {
+  min-width: 240px;
+}
+
+.final-match .team-name {
+  font-size: 1rem;
+}
+
+.final-match .team-flag {
+  width: 32px;
+  height: 32px;
+}
+
+.final .round-title {
+  font-size: 1.25rem;
+  color: #fbbf24;
+}
+
+.third-place {
+  margin-top: 2rem;
+}
+
+.third-place .round-title {
+  color: #a78bfa;
+}
+
+.placeholder-match {
+  opacity: 0.7;
+}
+
+.placeholder-box {
+  border-style: dashed !important;
+  background: repeating-linear-gradient(
+    45deg,
+    #f3f4f6,
+    #f3f4f6 10px,
+    #ffffff 10px,
+    #ffffff 20px
+  ) !important;
+}
+
+.dark .placeholder-box {
+  background: repeating-linear-gradient(
+    45deg,
+    #1f2937,
+    #1f2937 10px,
+    #111827 10px,
+    #111827 20px
+  ) !important;
+}
+
+.placeholder-team {
+  opacity: 0.6;
+}
+
+.placeholder-text {
+  font-style: italic;
+  color: #9ca3af !important;
+}
+
+.dark .placeholder-text {
+  color: #6b7280 !important;
+}
+
+.bracket-match-item.placeholder-match {
+  cursor: default;
+}
+
+.bracket-match-item.placeholder-match:hover {
+  transform: none;
+}
+
+.bracket-match-item.placeholder-match:hover .match-box {
+  box-shadow: none;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .bracket-view {
+    flex-direction: column;
+    gap: 3rem;
+  }
+
+  .bracket-round::before {
+    display: none;
+  }
+
+  .bracket-matches {
+    width: 100%;
+  }
+
+  .match-box {
+    width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .bracket-container {
+    padding: 1rem 0;
+  }
+
+  .bracket-view {
+    padding: 1rem;
+  }
+
+  .match-box {
+    min-width: auto;
+  }
+}
+

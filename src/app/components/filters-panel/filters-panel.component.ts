@@ -2,7 +2,7 @@ import { Component, input, output, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { SidebarModule } from 'primeng/sidebar';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { ButtonModule } from 'primeng/button';
 import { WorldCupService } from '../../services/worldcup.service';
 import { Phase, PHASES } from '../../models/phase.model';
@@ -14,7 +14,7 @@ import { Phase, PHASES } from '../../models/phase.model';
     CommonModule,
     FormsModule,
     SidebarModule,
-    DropdownModule,
+    SelectModule,
     ButtonModule
   ],
   templateUrl: './filters-panel.component.html',

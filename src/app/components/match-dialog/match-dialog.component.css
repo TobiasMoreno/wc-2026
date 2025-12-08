@@ -1,2 +1,28 @@
 /* Component-specific styles if needed */
+:host ::ng-deep .fixed-dialog {
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+}
+
+:host ::ng-deep .p-dialog {
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  margin: 0 !important;
+}
+
+:host ::ng-deep .p-dialog-header-icon {
+  cursor: pointer !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+:host ::ng-deep .p-dialog-header-icon:hover {
+  background-color: rgba(0, 0, 0, 0.1) !important;
+  border-radius: 50% !important;
+}
 

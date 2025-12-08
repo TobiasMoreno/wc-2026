@@ -25,9 +25,9 @@ export function canBetOnMatch(match: Match): boolean {
 /**
  * Obtiene el tiempo restante hasta que se cierre la apuesta (1 hora antes del partido)
  * @param match El partido
- * @returns El tiempo restante en formato legible o null si ya pasó
+ * @returns El tiempo restante en milisegundos o null si ya pasó
  */
-export function getBettingDeadlineTime(match: Match): string | null {
+export function getBettingDeadlineTime(match: Match): number | null {
   if (!match.dateTime) {
     return null;
   }
@@ -42,13 +42,47 @@ export function getBettingDeadlineTime(match: Match): string | null {
     return null; // Ya pasó el deadline
   }
   
-  const diffInHours = Math.floor(diffInMs / (1000 * 60 * 60));
-  const diffInMinutes = Math.floor((diffInMs % (1000 * 60 * 60)) / (1000 * 60));
-  
-  if (diffInHours > 0) {
-    return `${diffInHours}h ${diffInMinutes}m`;
-  } else {
-    return `${diffInMinutes}m`;
+  return diffInMs;
+}
+
+/**
+ * Formatea el tiempo restante en un formato legible
+ * Si es mayor a 24 horas, muestra meses, días, horas y minutos
+ * @param diffInMs Diferencia en milisegundos
+ * @returns String formateado con el tiempo restante
+ */
+export function formatBettingDeadlineTime(diffInMs: number): string {
+  if (diffInMs <= 0) {
+    return '0 minutos';
   }
+
+  const diffInSeconds = Math.floor(diffInMs / 1000);
+  const diffInMinutes = Math.floor(diffInSeconds / 60);
+  const diffInHours = Math.floor(diffInMinutes / 60);
+  const diffInDays = Math.floor(diffInHours / 24);
+  const diffInMonths = Math.floor(diffInDays / 30);
+
+  const parts: string[] = [];
+
+  if (diffInMonths > 0) {
+    parts.push(`${diffInMonths} ${diffInMonths === 1 ? 'mes' : 'meses'}`);
+  }
+
+  const remainingDays = diffInDays % 30;
+  if (remainingDays > 0) {
+    parts.push(`${remainingDays} ${remainingDays === 1 ? 'día' : 'días'}`);
+  }
+
+  const remainingHours = diffInHours % 24;
+  if (remainingHours > 0 || parts.length === 0) {
+    parts.push(`${remainingHours} ${remainingHours === 1 ? 'hora' : 'horas'}`);
+  }
+
+  const remainingMinutes = diffInMinutes % 60;
+  if (remainingMinutes > 0 || parts.length === 0) {
+    parts.push(`${remainingMinutes} ${remainingMinutes === 1 ? 'minuto' : 'minutos'}`);
+  }
+
+  return parts.join(', ');
 }
 

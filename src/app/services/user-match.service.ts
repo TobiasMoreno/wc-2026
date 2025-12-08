@@ -33,7 +33,7 @@ export class UserMatchService {
     });
   }
 
-  saveUserMatchResult(data: { matchId: number; homeScore?: number; awayScore?: number }): Observable<ApiResponse<any>> {
+  saveUserMatchResult(data: { matchId: number; predictedResult: string }): Observable<ApiResponse<any>> {
     return this.http.post<ApiResponse<any>>(`${this.apiUrl}/user/matches/results`, data, {
       headers: this.getHeaders()
     });
@@ -41,6 +41,12 @@ export class UserMatchService {
 
   deleteUserMatchResult(matchId: number): Observable<ApiResponse<any>> {
     return this.http.delete<ApiResponse<any>>(`${this.apiUrl}/user/matches/results/${matchId}`, {
+      headers: this.getHeaders()
+    });
+  }
+
+  getUserMatchResultByMatchId(matchId: number): Observable<ApiResponse<ApiUserMatchResult>> {
+    return this.http.get<ApiResponse<ApiUserMatchResult>>(`${this.apiUrl}/user/matches/results/${matchId}`, {
       headers: this.getHeaders()
     });
   }

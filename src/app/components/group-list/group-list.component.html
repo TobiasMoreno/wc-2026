@@ -1,6 +1,9 @@
 <p-accordion [multiple]="true" [activeIndex]="[0]">
   @for (groupData of groups(); track groupData.group) {
-    <p-accordionTab [header]="'Grupo ' + groupData.group">
+    <p-accordion>
+      <ng-template pTemplate="header">
+        <span>Grupo {{ groupData.group }}</span>
+      </ng-template>
       <div class="flex flex-col gap-4">
         @for (match of groupData.matches; track match.id) {
           <app-group-card 
@@ -9,7 +12,7 @@
           </app-group-card>
         }
       </div>
-    </p-accordionTab>
+    </p-accordion>
   }
 </p-accordion>
 

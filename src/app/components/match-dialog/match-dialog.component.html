@@ -1,8 +1,12 @@
 @if (match()) {
   <p-dialog 
     [visible]="visible()" 
-    [modal]="true" 
+    [modal]="true"
+    [closable]="true"
+    [draggable]="false"
+    [resizable]="false"
     [style]="{ width: '90vw', maxWidth: '600px' }"
+    [styleClass]="'fixed-dialog'"
     [header]="match()!.homeTeam.name + ' vs ' + match()!.awayTeam.name"
     (onShow)="onShow()"
     (onHide)="onHide()">
@@ -57,78 +61,90 @@
       } @else if (bettingDeadlineTime()) {
         <p-message 
           severity="info" 
-          [text]="'Tiempo restante para apostar: ' + bettingDeadlineTime()">
+          [text]="'Tiempo restante para apostar: ' + formatBettingDeadlineTime()">
         </p-message>
       }
 
       <!-- Formulario de resultado -->
       <div class="flex flex-col gap-4">
-        <h3 class="text-lg font-semibold">Resultado</h3>
+        <h3 class="text-lg font-semibold">Selecciona el resultado</h3>
         
-        <div class="flex items-center gap-4">
-          <!-- Equipo Local -->
-          <div class="flex-1 flex flex-col gap-2">
-            <label class="text-sm font-medium">{{ match()!.homeTeam.name }}</label>
-            <p-inputNumber 
-              [(ngModel)]="homeScore" 
-              [showButtons]="true" 
-              [min]="0"
-              [max]="20"
-              [placeholder]="'Goles'"
-              [disabled]="!canBet()"
-              styleClass="w-full">
-            </p-inputNumber>
-          </div>
+        <div class="grid grid-cols-1 gap-3">
+          <!-- Opción: Gana equipo local -->
+          <button
+            type="button"
+            [disabled]="!canBet()"
+            (click)="selectResult('HOME_WIN')"
+            [class]="isResultSelected('HOME_WIN') 
+              ? 'bg-blue-600 text-white border-2 border-blue-700' 
+              : 'bg-white dark:bg-gray-700 text-gray-800 dark:text-white border-2 border-gray-300 dark:border-gray-600 hover:border-blue-500'"
+            class="p-4 rounded-lg transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center">
+                  <i class="pi pi-flag text-blue-600 dark:text-blue-300"></i>
+                </div>
+                <div class="text-left">
+                  <div class="font-semibold">{{ match()!.homeTeam.name }}</div>
+                  <div class="text-sm opacity-75">Gana {{ match()!.homeTeam.name }}</div>
+                </div>
+              </div>
+              @if (isResultSelected('HOME_WIN')) {
+                <i class="pi pi-check-circle text-2xl"></i>
+              }
+            </div>
+          </button>
 
-          <span class="text-2xl font-bold self-end pb-2">-</span>
+          <!-- Opción: Empate -->
+          <button
+            type="button"
+            [disabled]="!canBet()"
+            (click)="selectResult('DRAW')"
+            [class]="isResultSelected('DRAW') 
+              ? 'bg-gray-600 text-white border-2 border-gray-700' 
+              : 'bg-white dark:bg-gray-700 text-gray-800 dark:text-white border-2 border-gray-300 dark:border-gray-600 hover:border-gray-500'"
+            class="p-4 rounded-lg transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
+                  <i class="pi pi-minus text-gray-600 dark:text-gray-300"></i>
+                </div>
+                <div class="text-left">
+                  <div class="font-semibold">Empate</div>
+                  <div class="text-sm opacity-75">Ningún equipo gana</div>
+                </div>
+              </div>
+              @if (isResultSelected('DRAW')) {
+                <i class="pi pi-check-circle text-2xl"></i>
+              }
+            </div>
+          </button>
 
-          <!-- Equipo Visitante -->
-          <div class="flex-1 flex flex-col gap-2">
-            <label class="text-sm font-medium">{{ match()!.awayTeam.name }}</label>
-            <p-inputNumber 
-              [(ngModel)]="awayScore" 
-              [showButtons]="true" 
-              [min]="0"
-              [max]="20"
-              [placeholder]="'Goles'"
-              [disabled]="!canBet()"
-              styleClass="w-full">
-            </p-inputNumber>
-          </div>
+          <!-- Opción: Gana equipo visitante -->
+          <button
+            type="button"
+            [disabled]="!canBet()"
+            (click)="selectResult('AWAY_WIN')"
+            [class]="isResultSelected('AWAY_WIN') 
+              ? 'bg-red-600 text-white border-2 border-red-700' 
+              : 'bg-white dark:bg-gray-700 text-gray-800 dark:text-white border-2 border-gray-300 dark:border-gray-600 hover:border-red-500'"
+            class="p-4 rounded-lg transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-red-100 dark:bg-red-900 flex items-center justify-center">
+                  <i class="pi pi-flag text-red-600 dark:text-red-300"></i>
+                </div>
+                <div class="text-left">
+                  <div class="font-semibold">{{ match()!.awayTeam.name }}</div>
+                  <div class="text-sm opacity-75">Gana {{ match()!.awayTeam.name }}</div>
+                </div>
+              </div>
+              @if (isResultSelected('AWAY_WIN')) {
+                <i class="pi pi-check-circle text-2xl"></i>
+              }
+            </div>
+          </button>
         </div>
-
-        <!-- Penales (solo para fases eliminatorias) -->
-        @if (match()!.phase !== 'group') {
-          <div class="flex items-center gap-4 mt-4 pt-4 border-t">
-            <div class="flex-1 flex flex-col gap-2">
-              <label class="text-sm font-medium">Penales {{ match()!.homeTeam.name }}</label>
-              <p-inputNumber 
-                [(ngModel)]="homePenalties" 
-                [showButtons]="true" 
-                [min]="0"
-                [max]="10"
-                [placeholder]="'Penales'"
-                [disabled]="!canBet()"
-                styleClass="w-full">
-              </p-inputNumber>
-            </div>
-
-            <span class="text-2xl font-bold self-end pb-2">-</span>
-
-            <div class="flex-1 flex flex-col gap-2">
-              <label class="text-sm font-medium">Penales {{ match()!.awayTeam.name }}</label>
-              <p-inputNumber 
-                [(ngModel)]="awayPenalties" 
-                [showButtons]="true" 
-                [min]="0"
-                [max]="10"
-                [placeholder]="'Penales'"
-                [disabled]="!canBet()"
-                styleClass="w-full">
-              </p-inputNumber>
-            </div>
-          </div>
-        }
       </div>
     </div>
 

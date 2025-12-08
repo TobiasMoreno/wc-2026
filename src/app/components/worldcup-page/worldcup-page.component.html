@@ -39,109 +39,89 @@
       </div>
 
       <!-- Tabs para Fase de Grupos y Eliminatoria -->
-      <p-tabView>
-      <!-- Tab Fase de Grupos -->
-      <p-tabPanel header="Fase de Grupos">
-        @if (groupMatches().length > 0) {
-          <app-group-list
-            [matches]="groupMatches()"
-            (onViewDetails)="onViewMatchDetails($event)">
-          </app-group-list>
-        } @else {
-          <div class="text-center py-12">
-            <i class="pi pi-info-circle text-4xl text-gray-400 mb-4"></i>
-            <p class="text-gray-600 dark:text-gray-400">
-              No se encontraron partidos con los filtros aplicados.
-            </p>
-          </div>
-        }
-      </p-tabPanel>
-
-      <!-- Tab Fase Eliminatoria -->
-      <p-tabPanel header="Fase Eliminatoria">
-        @if (knockoutMatches().length > 0) {
-          <app-knockout-bracket
-            [matches]="knockoutMatches()"
-            [viewMode]="viewMode()"
-            (onViewDetails)="onViewMatchDetails($event)">
-          </app-knockout-bracket>
-        } @else {
-          <div class="text-center py-12">
-            <i class="pi pi-info-circle text-4xl text-gray-400 mb-4"></i>
-            <p class="text-gray-600 dark:text-gray-400">
-              No se encontraron partidos con los filtros aplicados.
-            </p>
-          </div>
-        }
-      </p-tabPanel>
-
-      <!-- Tab Todos los Partidos -->
-      <p-tabPanel header="Todos los Partidos">
-        @if (filteredMatches().length > 0) {
-          <div class="flex flex-col gap-4">
-            @for (match of filteredMatches(); track match.id) {
-              <app-match-card
-                [match]="match"
-                [showDetails]="true"
+      <p-tabs value="3">
+        <p-tablist>
+          <p-tab value="0">Fase de Grupos</p-tab>
+          <p-tab value="1">Fase Eliminatoria</p-tab>
+          <p-tab value="2">Todos los Partidos</p-tab>
+          <p-tab value="3">Mis Apuestas</p-tab>
+          <p-tab value="4">Ranking</p-tab>
+        </p-tablist>
+        <p-tabpanels>
+          <!-- Tab Fase de Grupos -->
+          <p-tabpanel value="0">
+            @if (groupMatches().length > 0) {
+              <app-group-list
+                [matches]="groupMatches()"
                 (onViewDetails)="onViewMatchDetails($event)">
-              </app-match-card>
+              </app-group-list>
+            } @else {
+              <div class="text-center py-12">
+                <i class="pi pi-info-circle text-4xl text-gray-400 mb-4"></i>
+                <p class="text-gray-600 dark:text-gray-400">
+                  No se encontraron partidos con los filtros aplicados.
+                </p>
+              </div>
             }
-          </div>
-        } @else {
-          <div class="text-center py-12">
-            <i class="pi pi-info-circle text-4xl text-gray-400 mb-4"></i>
-            <p class="text-gray-600 dark:text-gray-400">
-              No se encontraron partidos con los filtros aplicados.
-            </p>
-          </div>
-        }
-      </p-tabPanel>
+          </p-tabpanel>
 
-      <!-- Tab Mis Apuestas -->
-      <p-tabPanel header="Mis Apuestas">
-        @if (loadingBets()) {
-          <div class="flex justify-center items-center py-20">
-            <div class="text-center">
-              <p-progressSpinner></p-progressSpinner>
-              <p class="mt-4 text-gray-600 dark:text-gray-400">
-                Cargando tus apuestas...
-              </p>
-            </div>
-          </div>
-        } @else if (betsError()) {
-          <div class="mb-6">
-            <p-message severity="error" [text]="betsError() || 'Error desconocido'"></p-message>
-            <div class="mt-4 text-center">
-              <p-button 
-                label="Reintentar" 
-                icon="pi pi-refresh"
-                (onClick)="loadUserBets()">
-              </p-button>
-            </div>
-          </div>
-        } @else if (userBets().length > 0) {
-          <div class="flex flex-col gap-4">
-            @for (userBet of userBets(); track userBet.id) {
-              <app-user-bet-card
-                [userBet]="userBet"
-                [showDetails]="true"
-                (onViewDetails)="onViewBetDetails($event)">
-              </app-user-bet-card>
+          <!-- Tab Fase Eliminatoria -->
+          <p-tabpanel value="1">
+            @if (knockoutMatches().length > 0) {
+              <app-knockout-bracket
+                [matches]="knockoutMatches()"
+                [viewMode]="viewMode()"
+                (onViewDetails)="onViewMatchDetails($event)">
+              </app-knockout-bracket>
+            } @else {
+              <div class="text-center py-12">
+                <i class="pi pi-info-circle text-4xl text-gray-400 mb-4"></i>
+                <p class="text-gray-600 dark:text-gray-400">
+                  No se encontraron partidos con los filtros aplicados.
+                </p>
+              </div>
             }
-          </div>
-        } @else {
-          <div class="text-center py-12">
-            <i class="pi pi-ticket text-4xl text-gray-400 mb-4"></i>
-            <p class="text-gray-600 dark:text-gray-400 mb-2">
-              Aún no has realizado ninguna apuesta.
-            </p>
-            <p class="text-sm text-gray-500 dark:text-gray-500">
-              Selecciona un partido y haz tu apuesta antes de que se cierre el plazo (1 hora antes del partido).
-            </p>
-          </div>
-        }
-      </p-tabPanel>
-      </p-tabView>
+          </p-tabpanel>
+
+          <!-- Tab Todos los Partidos -->
+          <p-tabpanel value="2">
+            @if (filteredMatches().length > 0) {
+              <div class="flex flex-col gap-4">
+                @for (match of filteredMatches(); track match.id) {
+                  <app-match-card
+                    [match]="match"
+                    [showDetails]="true"
+                    (onViewDetails)="onViewMatchDetails($event)">
+                  </app-match-card>
+                }
+              </div>
+            } @else {
+              <div class="text-center py-12">
+                <i class="pi pi-info-circle text-4xl text-gray-400 mb-4"></i>
+                <p class="text-gray-600 dark:text-gray-400">
+                  No se encontraron partidos con los filtros aplicados.
+                </p>
+              </div>
+            }
+          </p-tabpanel>
+
+          <!-- Tab Mis Apuestas -->
+          <p-tabpanel value="3">
+            <app-user-bets
+              [userBets]="userBets()"
+              [loading]="loadingBets()"
+              [error]="betsError()"
+              (onViewDetails)="onViewBetDetails($event)"
+              (onRetry)="loadUserBets()">
+            </app-user-bets>
+          </p-tabpanel>
+
+          <!-- Tab Ranking -->
+          <p-tabpanel value="4">
+            <app-ranking></app-ranking>
+          </p-tabpanel>
+        </p-tabpanels>
+      </p-tabs>
 
       <!-- Panel de filtros -->
       <app-filters-panel

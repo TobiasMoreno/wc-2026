@@ -1,0 +1,62 @@
+<p-dialog
+  [visible]="visible()"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  header="Unirse a un Grupo"
+  [style]="{ width: '500px' }"
+  (onHide)="hideDialog()">
+  
+  <div class="flex flex-col gap-4">
+    @if (error()) {
+      <p-message severity="error" [text]="error() || 'Error desconocido'"></p-message>
+    }
+    
+    @if (success()) {
+      <p-message severity="success" text="¡Te has unido al grupo exitosamente!"></p-message>
+    }
+
+    <div class="flex flex-col gap-2">
+      <label for="groupName" class="font-semibold">Nombre del Grupo</label>
+      <input
+        id="groupName"
+        type="text"
+        pInputText
+        [(ngModel)]="groupName"
+        placeholder="Ingresa el nombre del grupo"
+        [disabled]="loading()"
+        class="w-full">
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <label for="password" class="font-semibold">Contraseña</label>
+      <p-password
+        id="password"
+        [(ngModel)]="password"
+        [feedback]="false"
+        placeholder="Ingresa la contraseña del grupo"
+        [disabled]="loading()"
+        [toggleMask]="true"
+        styleClass="w-full">
+      </p-password>
+    </div>
+
+    <div class="flex justify-end gap-2 mt-4">
+      <p-button
+        label="Cancelar"
+        [outlined]="true"
+        (onClick)="hideDialog()"
+        [disabled]="loading()">
+      </p-button>
+      <p-button
+        label="Unirse"
+        icon="pi pi-sign-in"
+        (onClick)="joinGroup()"
+        [loading]="loading()"
+        [disabled]="loading() || success()">
+      </p-button>
+    </div>
+  </div>
+</p-dialog>
+

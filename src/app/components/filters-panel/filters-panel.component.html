@@ -16,53 +16,53 @@
     <!-- Filtro por Equipo -->
     <div class="flex flex-col gap-2">
       <label class="text-sm font-medium">Equipo</label>
-      <p-dropdown 
+      <p-select 
         [ngModel]="selectedTeam()"
         (ngModelChange)="selectedTeam.set($event); onFilterChange()"
         [options]="teamOptions()"
         placeholder="Seleccionar equipo"
         [showClear]="true"
         styleClass="w-full">
-      </p-dropdown>
+      </p-select>
     </div>
 
     <!-- Filtro por Estadio -->
     <div class="flex flex-col gap-2">
       <label class="text-sm font-medium">Estadio</label>
-      <p-dropdown 
+      <p-select 
         [ngModel]="selectedStadium()"
         (ngModelChange)="selectedStadium.set($event); onFilterChange()"
         [options]="stadiumOptions()"
         placeholder="Seleccionar estadio"
         [showClear]="true"
         styleClass="w-full">
-      </p-dropdown>
+      </p-select>
     </div>
 
     <!-- Filtro por Ciudad -->
     <div class="flex flex-col gap-2">
       <label class="text-sm font-medium">Ciudad</label>
-      <p-dropdown 
+      <p-select 
         [ngModel]="selectedCity()"
         (ngModelChange)="selectedCity.set($event); onFilterChange()"
         [options]="cityOptions()"
         placeholder="Seleccionar ciudad"
         [showClear]="true"
         styleClass="w-full">
-      </p-dropdown>
+      </p-select>
     </div>
 
     <!-- Filtro por Fase -->
     <div class="flex flex-col gap-2">
       <label class="text-sm font-medium">Fase del Torneo</label>
-      <p-dropdown 
+      <p-select 
         [ngModel]="selectedPhase()"
         (ngModelChange)="selectedPhase.set($event); onFilterChange()"
         [options]="phaseOptions()"
         placeholder="Seleccionar fase"
         [showClear]="true"
         styleClass="w-full">
-      </p-dropdown>
+      </p-select>
     </div>
 
     <!-- Botón limpiar filtros -->

@@ -119,13 +119,6 @@ export function mapApiMatchToMatch(apiMatch: ApiMatch): Match {
     } : undefined
   };
   
-  console.log('Mapping match:', {
-    apiPhase: apiMatch.phase,
-    mappedPhase: phase,
-    hasGroup: !!group,
-    dateTime: dateTime
-  });
-  
   return match;
 }
 
@@ -144,8 +137,7 @@ export function mapApiUserMatchResultToUserMatchResult(apiResult: ApiUserMatchRe
   return {
     id: apiResult.id,
     match: mapApiMatchToMatch(apiResult.match),
-    homeScore: apiResult.homeScore,
-    awayScore: apiResult.awayScore
+    predictedResult: apiResult.predictedResult
   };
 }
 

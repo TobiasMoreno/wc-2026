@@ -2,7 +2,10 @@
   <p-accordion [multiple]="true">
     @for (phase of phases; track phase.id) {
       @if (getPhaseMatches(phase.id).length > 0) {
-        <p-accordionTab [header]="phase.displayName">
+        <p-accordion>
+          <ng-template pTemplate="header">
+            <span>{{ phase.displayName }}</span>
+          </ng-template>
           <div class="flex flex-col gap-4">
             @for (match of getPhaseMatches(phase.id); track match.id) {
               <app-match-card 
@@ -12,31 +15,301 @@
               </app-match-card>
             }
           </div>
-        </p-accordionTab>
+        </p-accordion>
       }
     }
   </p-accordion>
 } @else {
   <!-- Vista de bracket tipo torneo -->
-  <div class="bracket-view flex flex-col gap-8">
-    @for (phase of phases; track phase.id) {
-      @if (getPhaseMatches(phase.id).length > 0) {
-        <div class="bracket-phase">
-          <h2 class="text-2xl font-bold mb-4 text-center">{{ phase.displayName }}</h2>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            @for (match of getPhaseMatches(phase.id); track match.id) {
-              <div class="bracket-match">
-                <app-match-card 
-                  [match]="match"
-                  [showDetails]="true"
-                  (onViewDetails)="handleViewDetails($event)">
-                </app-match-card>
+  <div class="bracket-container">
+    <!-- Título y navegación de etapas -->
+    <div class="bracket-header">
+      <h2 class="bracket-main-title">Eliminatoria</h2>
+      <div class="phase-navigation">
+        @if (getPreviousPhase()) {
+          <button 
+            class="nav-arrow nav-arrow-left"
+            (click)="navigatePrevious()"
+            aria-label="Etapa anterior">
+            <i class="pi pi-chevron-left"></i>
+          </button>
+        }
+        <div class="phase-tabs">
+          @for (phase of availablePhases(); track phase) {
+            <button
+              class="phase-tab"
+              [class.active]="isPhaseSelected(phase)"
+              (click)="navigateToPhase(phase)">
+              {{ getPhaseNavName(phase) }}
+            </button>
+          }
+        </div>
+        @if (getNextPhase()) {
+          <button 
+            class="nav-arrow nav-arrow-right"
+            (click)="navigateNext()"
+            aria-label="Etapa siguiente">
+            <i class="pi pi-chevron-right"></i>
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Contenido del bracket con scroll horizontal -->
+    <div class="bracket-content overflow-x-auto">
+      <div class="bracket-view">
+      <!-- Round of 32 / Eliminatoria de 32 -->
+      @if (getPhaseMatches('round-of-32').length > 0 && (selectedPhase() === null || selectedPhase() === 'round-of-32')) {
+        <div class="bracket-round">
+          <h3 class="round-title">Eliminatoria de 32</h3>
+          <div class="bracket-matches">
+            @for (match of getPhaseMatches('round-of-32').slice(0, 16); track match.id) {
+              <div class="bracket-match-item" 
+                   [class.placeholder-match]="isPlaceholder(match)"
+                   (click)="handleViewDetails(match)">
+                <div class="match-box" [class.placeholder-box]="isPlaceholder(match)">
+                  <div class="team-row" [class.placeholder-team]="match.homeTeam.name === 'Por definir'">
+                    <img [src]="match.homeTeam.flag" [alt]="match.homeTeam.name" class="team-flag">
+                    <span class="team-name" [class.placeholder-text]="match.homeTeam.name === 'Por definir'">
+                      {{ match.homeTeam.name }}
+                    </span>
+                    @if (match.result && match.homeTeam.name !== 'Por definir') {
+                      <span class="team-score">{{ match.result.homeScore }}</span>
+                    }
+                  </div>
+                  <div class="team-row" [class.placeholder-team]="match.awayTeam.name === 'Por definir'">
+                    <img [src]="match.awayTeam.flag" [alt]="match.awayTeam.name" class="team-flag">
+                    <span class="team-name" [class.placeholder-text]="match.awayTeam.name === 'Por definir'">
+                      {{ match.awayTeam.name }}
+                    </span>
+                    @if (match.result && match.awayTeam.name !== 'Por definir') {
+                      <span class="team-score">{{ match.result.awayScore }}</span>
+                    }
+                  </div>
+                  <div class="match-info">
+                    @if (!isPlaceholder(match)) {
+                      <span class="match-date">{{ worldCupService.formatDate(match.dateTime) }}</span>
+                    } @else {
+                      <span class="match-date placeholder-text">Partido pendiente</span>
+                    }
+                  </div>
+                </div>
               </div>
             }
           </div>
         </div>
       }
-    }
+
+      <!-- Round of 16 / Octavos de Final -->
+      @if (getPhaseMatches('round-of-16').length > 0 && (selectedPhase() === null || selectedPhase() === 'round-of-16')) {
+        <div class="bracket-round">
+          <h3 class="round-title">Octavos de Final</h3>
+          <div class="bracket-matches">
+            @for (match of getPhaseMatches('round-of-16').slice(0, 8); track match.id) {
+              <div class="bracket-match-item" 
+                   [class.placeholder-match]="isPlaceholder(match)"
+                   (click)="handleViewDetails(match)">
+                <div class="match-box" [class.placeholder-box]="isPlaceholder(match)">
+                  <div class="team-row" [class.placeholder-team]="match.homeTeam.name === 'Por definir'">
+                    <img [src]="match.homeTeam.flag" [alt]="match.homeTeam.name" class="team-flag">
+                    <span class="team-name" [class.placeholder-text]="match.homeTeam.name === 'Por definir'">
+                      {{ match.homeTeam.name }}
+                    </span>
+                    @if (match.result && match.homeTeam.name !== 'Por definir') {
+                      <span class="team-score">{{ match.result.homeScore }}</span>
+                    }
+                  </div>
+                  <div class="team-row" [class.placeholder-team]="match.awayTeam.name === 'Por definir'">
+                    <img [src]="match.awayTeam.flag" [alt]="match.awayTeam.name" class="team-flag">
+                    <span class="team-name" [class.placeholder-text]="match.awayTeam.name === 'Por definir'">
+                      {{ match.awayTeam.name }}
+                    </span>
+                    @if (match.result && match.awayTeam.name !== 'Por definir') {
+                      <span class="team-score">{{ match.result.awayScore }}</span>
+                    }
+                  </div>
+                  <div class="match-info">
+                    @if (!isPlaceholder(match)) {
+                      <span class="match-date">{{ worldCupService.formatDate(match.dateTime) }}</span>
+                    } @else {
+                      <span class="match-date placeholder-text">Partido pendiente</span>
+                    }
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Quarterfinals / Cuartos de Final -->
+      @if (getPhaseMatches('quarterfinal').length > 0 && (selectedPhase() === null || selectedPhase() === 'quarterfinal')) {
+        <div class="bracket-round">
+          <h3 class="round-title">Cuartos de Final</h3>
+          <div class="bracket-matches">
+            @for (match of getPhaseMatches('quarterfinal').slice(0, 4); track match.id) {
+              <div class="bracket-match-item" 
+                   [class.placeholder-match]="isPlaceholder(match)"
+                   (click)="handleViewDetails(match)">
+                <div class="match-box" [class.placeholder-box]="isPlaceholder(match)">
+                  <div class="team-row" [class.placeholder-team]="match.homeTeam.name === 'Por definir'">
+                    <img [src]="match.homeTeam.flag" [alt]="match.homeTeam.name" class="team-flag">
+                    <span class="team-name" [class.placeholder-text]="match.homeTeam.name === 'Por definir'">
+                      {{ match.homeTeam.name }}
+                    </span>
+                    @if (match.result && match.homeTeam.name !== 'Por definir') {
+                      <span class="team-score">{{ match.result.homeScore }}</span>
+                    }
+                  </div>
+                  <div class="team-row" [class.placeholder-team]="match.awayTeam.name === 'Por definir'">
+                    <img [src]="match.awayTeam.flag" [alt]="match.awayTeam.name" class="team-flag">
+                    <span class="team-name" [class.placeholder-text]="match.awayTeam.name === 'Por definir'">
+                      {{ match.awayTeam.name }}
+                    </span>
+                    @if (match.result && match.awayTeam.name !== 'Por definir') {
+                      <span class="team-score">{{ match.result.awayScore }}</span>
+                    }
+                  </div>
+                  <div class="match-info">
+                    @if (!isPlaceholder(match)) {
+                      <span class="match-date">{{ worldCupService.formatDate(match.dateTime) }}</span>
+                    } @else {
+                      <span class="match-date placeholder-text">Partido pendiente</span>
+                    }
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Semifinals -->
+      @if (getPhaseMatches('semifinal').length > 0 && (selectedPhase() === null || selectedPhase() === 'semifinal')) {
+        <div class="bracket-round">
+          <h3 class="round-title">Semifinal</h3>
+          <div class="bracket-matches">
+            @for (match of getPhaseMatches('semifinal').slice(0, 2); track match.id) {
+              <div class="bracket-match-item" 
+                   [class.placeholder-match]="isPlaceholder(match)"
+                   (click)="handleViewDetails(match)">
+                <div class="match-box" [class.placeholder-box]="isPlaceholder(match)">
+                  <div class="team-row" [class.placeholder-team]="match.homeTeam.name === 'Por definir'">
+                    <img [src]="match.homeTeam.flag" [alt]="match.homeTeam.name" class="team-flag">
+                    <span class="team-name" [class.placeholder-text]="match.homeTeam.name === 'Por definir'">
+                      {{ match.homeTeam.name }}
+                    </span>
+                    @if (match.result && match.homeTeam.name !== 'Por definir') {
+                      <span class="team-score">{{ match.result.homeScore }}</span>
+                    }
+                  </div>
+                  <div class="team-row" [class.placeholder-team]="match.awayTeam.name === 'Por definir'">
+                    <img [src]="match.awayTeam.flag" [alt]="match.awayTeam.name" class="team-flag">
+                    <span class="team-name" [class.placeholder-text]="match.awayTeam.name === 'Por definir'">
+                      {{ match.awayTeam.name }}
+                    </span>
+                    @if (match.result && match.awayTeam.name !== 'Por definir') {
+                      <span class="team-score">{{ match.result.awayScore }}</span>
+                    }
+                  </div>
+                  <div class="match-info">
+                    @if (!isPlaceholder(match)) {
+                      <span class="match-date">{{ worldCupService.formatDate(match.dateTime) }}</span>
+                    } @else {
+                      <span class="match-date placeholder-text">Partido pendiente</span>
+                    }
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Third Place -->
+      @if (getPhaseMatches('third-place').length > 0 && (selectedPhase() === null || selectedPhase() === 'third-place')) {
+        <div class="bracket-round third-place">
+          <h3 class="round-title">Tercer Puesto</h3>
+          <div class="bracket-matches">
+            @for (match of getPhaseMatches('third-place').slice(0, 1); track match.id) {
+              <div class="bracket-match-item" 
+                   [class.placeholder-match]="isPlaceholder(match)"
+                   (click)="handleViewDetails(match)">
+                <div class="match-box" [class.placeholder-box]="isPlaceholder(match)">
+                  <div class="team-row" [class.placeholder-team]="match.homeTeam.name === 'Por definir'">
+                    <img [src]="match.homeTeam.flag" [alt]="match.homeTeam.name" class="team-flag">
+                    <span class="team-name" [class.placeholder-text]="match.homeTeam.name === 'Por definir'">
+                      {{ match.homeTeam.name }}
+                    </span>
+                    @if (match.result && match.homeTeam.name !== 'Por definir') {
+                      <span class="team-score">{{ match.result.homeScore }}</span>
+                    }
+                  </div>
+                  <div class="team-row" [class.placeholder-team]="match.awayTeam.name === 'Por definir'">
+                    <img [src]="match.awayTeam.flag" [alt]="match.awayTeam.name" class="team-flag">
+                    <span class="team-name" [class.placeholder-text]="match.awayTeam.name === 'Por definir'">
+                      {{ match.awayTeam.name }}
+                    </span>
+                    @if (match.result && match.awayTeam.name !== 'Por definir') {
+                      <span class="team-score">{{ match.result.awayScore }}</span>
+                    }
+                  </div>
+                  <div class="match-info">
+                    @if (!isPlaceholder(match)) {
+                      <span class="match-date">{{ worldCupService.formatDate(match.dateTime) }}</span>
+                    } @else {
+                      <span class="match-date placeholder-text">Partido pendiente</span>
+                    }
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Final -->
+      @if (getPhaseMatches('final').length > 0 && (selectedPhase() === null || selectedPhase() === 'final')) {
+        <div class="bracket-round final">
+          <h3 class="round-title">Final</h3>
+          <div class="bracket-matches">
+            @for (match of getPhaseMatches('final').slice(0, 1); track match.id) {
+              <div class="bracket-match-item final-match" 
+                   [class.placeholder-match]="isPlaceholder(match)"
+                   (click)="handleViewDetails(match)">
+                <div class="match-box final-box" [class.placeholder-box]="isPlaceholder(match)">
+                  <div class="team-row" [class.placeholder-team]="match.homeTeam.name === 'Por definir'">
+                    <img [src]="match.homeTeam.flag" [alt]="match.homeTeam.name" class="team-flag">
+                    <span class="team-name" [class.placeholder-text]="match.homeTeam.name === 'Por definir'">
+                      {{ match.homeTeam.name }}
+                    </span>
+                    @if (match.result && match.homeTeam.name !== 'Por definir') {
+                      <span class="team-score">{{ match.result.homeScore }}</span>
+                    }
+                  </div>
+                  <div class="team-row" [class.placeholder-team]="match.awayTeam.name === 'Por definir'">
+                    <img [src]="match.awayTeam.flag" [alt]="match.awayTeam.name" class="team-flag">
+                    <span class="team-name" [class.placeholder-text]="match.awayTeam.name === 'Por definir'">
+                      {{ match.awayTeam.name }}
+                    </span>
+                    @if (match.result && match.awayTeam.name !== 'Por definir') {
+                      <span class="team-score">{{ match.result.awayScore }}</span>
+                    }
+                  </div>
+                  <div class="match-info">
+                    @if (!isPlaceholder(match)) {
+                      <span class="match-date">{{ worldCupService.formatDate(match.dateTime) }}</span>
+                    } @else {
+                      <span class="match-date placeholder-text">Partido pendiente</span>
+                    }
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+      </div>
+    </div>
   </div>
 }
-

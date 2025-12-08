@@ -47,10 +47,16 @@ export class UserBetCardComponent {
 
   getUserBetDisplay(): string {
     const bet = this.userBet();
-    if (bet.homeScore === null || bet.awayScore === null) {
-      return 'Sin apuesta';
+    switch (bet.predictedResult) {
+      case 'HOME_WIN':
+        return `Gana ${bet.match.homeTeam.name}`;
+      case 'AWAY_WIN':
+        return `Gana ${bet.match.awayTeam.name}`;
+      case 'DRAW':
+        return 'Empate';
+      default:
+        return 'Sin apuesta';
     }
-    return `${bet.homeScore} - ${bet.awayScore}`;
   }
 
   hasActualResult(): boolean {
@@ -67,8 +73,17 @@ export class UserBetCardComponent {
     const bet = this.userBet();
     const result = this.userBet().match.result!;
     
-    return bet.homeScore === result.homeScore && 
-           bet.awayScore === result.awayScore;
+    // Determinar el resultado real
+    let actualResult: 'HOME_WIN' | 'DRAW' | 'AWAY_WIN';
+    if (result.homeScore! > result.awayScore!) {
+      actualResult = 'HOME_WIN';
+    } else if (result.homeScore! < result.awayScore!) {
+      actualResult = 'AWAY_WIN';
+    } else {
+      actualResult = 'DRAW';
+    }
+    
+    return bet.predictedResult === actualResult;
   }
 
   getBetStatusBadge(): { label: string; severity: 'success' | 'warn' | 'danger' | 'info' } {
