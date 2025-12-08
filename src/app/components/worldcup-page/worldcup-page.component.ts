@@ -1,16 +1,19 @@
-import { Component, signal, computed, OnInit } from '@angular/core';
+import { Component, signal, computed, OnInit, effect, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TabViewModule } from 'primeng/tabview';
 import { ButtonModule } from 'primeng/button';
+import { ProgressSpinnerModule } from 'primeng/progressspinner';
+import { MessageModule } from 'primeng/message';
 import { Match, Phase } from '../../models';
-import { WorldCupService } from '../../services/worldcup.service';
-import { HeaderComponent } from '../header/header.component';
+import { MatchService } from '../../services/match.service';
 import { FiltersPanelComponent } from '../filters-panel/filters-panel.component';
 import { GroupListComponent } from '../group-list/group-list.component';
 import { KnockoutBracketComponent } from '../knockout-bracket/knockout-bracket.component';
 import { MatchDialogComponent } from '../match-dialog/match-dialog.component';
 import { MatchCardComponent } from "../match-card/match-card.component";
+import { HeaderService } from '../../services/header.service';
+import { mapApiMatchesToMatches } from '../../mappers/match.mapper';
 
 @Component({
   selector: 'app-worldcup-page',
@@ -20,7 +23,8 @@ import { MatchCardComponent } from "../match-card/match-card.component";
     FormsModule,
     TabViewModule,
     ButtonModule,
-    HeaderComponent,
+    ProgressSpinnerModule,
+    MessageModule,
     FiltersPanelComponent,
     GroupListComponent,
     KnockoutBracketComponent,
@@ -31,12 +35,21 @@ import { MatchCardComponent } from "../match-card/match-card.component";
   styleUrl: './worldcup-page.component.css'
 })
 export class WorldcupPageComponent implements OnInit {
+  private matchService = inject(MatchService);
+  private headerService = inject(HeaderService);
+
+  // Estados
+  loading = signal<boolean>(true);
+  error = signal<string | null>(null);
   searchQuery = signal<string>('');
   filtersVisible = signal<boolean>(false);
   selectedMatch = signal<Match | null>(null);
   dialogVisible = signal<boolean>(false);
   
   viewMode = signal<'accordion' | 'bracket'>('accordion');
+
+  // Partidos cargados del backend
+  allMatches = signal<Match[]>([]);
 
   // Filtros activos
   activeFilters = signal<{
@@ -53,15 +66,20 @@ export class WorldcupPageComponent implements OnInit {
 
   // Partidos filtrados
   filteredMatches = computed(() => {
-    let matches = this.worldCupService.getAllMatches();
+    let matches = this.allMatches();
     const filters = this.activeFilters();
     const query = this.searchQuery().toLowerCase();
 
     // Filtro por búsqueda
     if (query) {
-      const searchResults = this.worldCupService.search(query);
-      const matchIds = new Set(searchResults.matches.map(m => m.id));
-      matches = matches.filter(m => matchIds.has(m.id));
+      matches = matches.filter(m => 
+        m.homeTeam.name.toLowerCase().includes(query) ||
+        m.awayTeam.name.toLowerCase().includes(query) ||
+        m.stadium.name.toLowerCase().includes(query) ||
+        m.stadium.city.toLowerCase().includes(query) ||
+        (m.group && m.group.toLowerCase().includes(query)) ||
+        (m.round && m.round.toLowerCase().includes(query))
+      );
     }
 
     // Filtro por equipo
@@ -92,26 +110,69 @@ export class WorldcupPageComponent implements OnInit {
   });
 
   // Separar partidos de grupo y eliminatorios
-  groupMatches = computed(() => 
-    this.filteredMatches().filter(m => m.phase === 'group')
-  );
+  groupMatches = computed(() => {
+    const matches = this.filteredMatches().filter(m => m.phase === 'group');
+    console.log('Group matches computed:', matches.length, matches.map(m => ({ id: m.id, phase: m.phase })));
+    return matches;
+  });
 
-  knockoutMatches = computed(() => 
-    this.filteredMatches().filter(m => m.phase !== 'group')
-  );
+  knockoutMatches = computed(() => {
+    const matches = this.filteredMatches().filter(m => m.phase !== 'group');
+    console.log('Knockout matches computed:', matches.length);
+    return matches;
+  });
 
-  constructor(public worldCupService: WorldCupService) {}
+  constructor() {
+    // Escuchar cambios de búsqueda desde el header
+    effect(() => {
+      const query = this.headerService.searchQuery();
+      this.searchQuery.set(query);
+    });
 
-  ngOnInit(): void {
-    // Inicialización si es necesaria
+    // Escuchar cambios de filtros desde el header
+    effect(() => {
+      const visible = this.headerService.filtersVisible();
+      this.filtersVisible.set(visible);
+    });
   }
 
-  onSearchChange(query: string): void {
-    this.searchQuery.set(query);
+  ngOnInit(): void {
+    this.loadMatches();
+  }
+
+  loadMatches(): void {
+    this.loading.set(true);
+    this.error.set(null);
+
+    this.matchService.getMatches().subscribe({
+      next: (response) => {
+        if (response.success && response.data) {
+          console.log('Raw API response:', response.data);
+          const matches = mapApiMatchesToMatches(response.data);
+          console.log('Mapped matches:', matches);
+          this.allMatches.set(matches);
+          // Log después de establecer allMatches para que los computed se actualicen
+          setTimeout(() => {
+            console.log('All matches set:', this.allMatches().length);
+            console.log('Group matches:', this.groupMatches().length, this.groupMatches());
+            console.log('Filtered matches:', this.filteredMatches().length, this.filteredMatches());
+          }, 0);
+        } else {
+          this.error.set(response.message || 'Error al cargar los partidos');
+        }
+        this.loading.set(false);
+      },
+      error: (err) => {
+        console.error('Error loading matches:', err);
+        this.error.set(err.error?.message || 'Error al conectar con el servidor');
+        this.loading.set(false);
+      }
+    });
   }
 
   onFiltersToggle(): void {
     this.filtersVisible.set(!this.filtersVisible());
+    this.headerService.setFiltersVisible(this.filtersVisible());
   }
 
   onFiltersChange(filters: {

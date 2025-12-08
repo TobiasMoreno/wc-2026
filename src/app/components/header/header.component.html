@@ -4,9 +4,9 @@
       <!-- Logo y título -->
       <div class="flex items-center gap-3">
         <i class="pi pi-trophy text-3xl text-yellow-500"></i>
-        <h1 class="text-2xl font-bold text-gray-800 dark:text-white">
+        <a routerLink="/" class="text-2xl font-bold text-gray-800 dark:text-white hover:text-yellow-500 transition-colors">
           Mundial 2026
-        </h1>
+        </a>
       </div>
 
       <!-- Búsqueda y filtros -->
@@ -39,15 +39,39 @@
           styleClass="hidden md:inline-flex">
         </p-button>
 
-        <p-button 
-          icon="pi pi-filter" 
-          [rounded]="true"
-          [text]="true"
-          [outlined]="true"
-          (onClick)="toggleFilters()"
-          [label]="'Filtros'"
-          styleClass="md:hidden">
-        </p-button>
+        <!-- Usuario / Login -->
+        @if (isAuthenticated() && userInfo()) {
+          <div class="flex items-center gap-2">
+            <p-avatar 
+              [image]="userInfo()?.picture" 
+              [label]="userInfo()?.name?.charAt(0)|| 'U'"
+              shape="circle"
+              size="normal"
+              styleClass="cursor-pointer">
+            </p-avatar>
+            <span class="hidden md:inline text-sm text-gray-700 dark:text-gray-300">
+              {{ userInfo()?.name }}
+            </span>
+            <p-button 
+              icon="pi pi-sign-out" 
+              [rounded]="true"
+              [text]="true"
+              [outlined]="true"
+              (onClick)="onLogout()"
+              [label]="'Salir'"
+              styleClass="hidden md:inline-flex">
+            </p-button>
+          </div>
+        } @else {
+          <p-button 
+            icon="pi pi-sign-in" 
+            [rounded]="true"
+            [outlined]="true"
+            routerLink="/login"
+            [label]="'Iniciar Sesión'"
+            styleClass="hidden md:inline-flex">
+          </p-button>
+        }
       </div>
     </div>
   </div>

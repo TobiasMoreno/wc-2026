@@ -1,0 +1,14 @@
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+  <app-header 
+    [isAuthenticated]="isAuthenticated()"
+    [userInfo]="userInfo()"
+    (logout)="logout()"
+    (searchChange)="onSearchChange($event)"
+    (filtersToggle)="onFiltersToggle()">
+  </app-header>
+  
+  <main class="container mx-auto px-4 py-6">
+    <router-outlet></router-outlet>
+  </main>
+</div>
+

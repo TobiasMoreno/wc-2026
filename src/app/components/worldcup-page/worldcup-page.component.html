@@ -1,29 +1,45 @@
-<div class="min-h-screen bg-gray-50 dark:bg-gray-900">
-  <!-- Header -->
-  <app-header
-    (searchChange)="onSearchChange($event)"
-    (filtersToggle)="onFiltersToggle()">
-  </app-header>
-
+<div>
   <!-- Contenido principal -->
-  <main class="container mx-auto px-4 py-8">
-    <!-- Controles de vista -->
-    <div class="flex justify-between items-center mb-6">
-      <h2 class="text-3xl font-bold text-gray-800 dark:text-white">
-        Partidos del Mundial 2026
-      </h2>
-      <div class="flex gap-2">
-        <p-button
-          [label]="viewMode() === 'accordion' ? 'Vista Bracket' : 'Vista Acordeón'"
-          [icon]="viewMode() === 'accordion' ? 'pi pi-sitemap' : 'pi pi-list'"
-          (onClick)="toggleViewMode()"
-          [outlined]="true">
-        </p-button>
+  <div class="px-4 py-8">
+    <!-- Estados de carga y error -->
+    @if (loading()) {
+      <div class="flex justify-center items-center py-20">
+        <div class="text-center">
+          <p-progressSpinner></p-progressSpinner>
+          <p class="mt-4 text-gray-600 dark:text-gray-400">
+            Cargando partidos...
+          </p>
+        </div>
       </div>
-    </div>
+    } @else if (error()) {
+      <div class="mb-6">
+        <p-message severity="error" [text]="error() || 'Error desconocido'"></p-message>
+        <div class="mt-4 text-center">
+          <p-button 
+            label="Reintentar" 
+            icon="pi pi-refresh"
+            (onClick)="loadMatches()">
+          </p-button>
+        </div>
+      </div>
+    } @else {
+      <!-- Controles de vista -->
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-3xl font-bold text-gray-800 dark:text-white">
+          Partidos del Mundial 2026
+        </h2>
+        <div class="flex gap-2">
+          <p-button
+            [label]="viewMode() === 'accordion' ? 'Vista Bracket' : 'Vista Acordeón'"
+            [icon]="viewMode() === 'accordion' ? 'pi pi-sitemap' : 'pi pi-list'"
+            (onClick)="toggleViewMode()"
+            [outlined]="true">
+          </p-button>
+        </div>
+      </div>
 
-    <!-- Tabs para Fase de Grupos y Eliminatoria -->
-    <p-tabView>
+      <!-- Tabs para Fase de Grupos y Eliminatoria -->
+      <p-tabView>
       <!-- Tab Fase de Grupos -->
       <p-tabPanel header="Fase de Grupos">
         @if (groupMatches().length > 0) {
@@ -80,23 +96,24 @@
           </div>
         }
       </p-tabPanel>
-    </p-tabView>
+      </p-tabView>
 
-    <!-- Panel de filtros -->
-    <app-filters-panel
-      [visible]="filtersVisible()"
-      (visibleChange)="filtersVisible.set($event)"
-      (filtersChanged)="onFiltersChange($event)">
-    </app-filters-panel>
+      <!-- Panel de filtros -->
+      <app-filters-panel
+        [visible]="filtersVisible()"
+        (visibleChange)="filtersVisible.set($event)"
+        (filtersChanged)="onFiltersChange($event)">
+      </app-filters-panel>
 
-    <!-- Dialog de detalles del partido -->
-    @if (selectedMatch()) {
-      <app-match-dialog
-        [visible]="dialogVisible()"
-        [match]="selectedMatch()!"
-        (visibleChange)="onDialogVisibilityChange($event)">
-      </app-match-dialog>
+      <!-- Dialog de detalles del partido -->
+      @if (selectedMatch()) {
+        <app-match-dialog
+          [visible]="dialogVisible()"
+          [match]="selectedMatch()!"
+          (visibleChange)="onDialogVisibilityChange($event)">
+        </app-match-dialog>
+      }
     }
-  </main>
+  </div>
 </div>
 

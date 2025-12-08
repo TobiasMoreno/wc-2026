@@ -1,0 +1,11 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+::ng-deep #google-signin-button {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
