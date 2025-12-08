@@ -1,8 +1,11 @@
 @if (match()) {
   <p-dialog 
     [visible]="visible()" 
+    (visibleChange)="onVisibleChange($event)"
     [modal]="true"
     [closable]="true"
+    [closeOnEscape]="true"
+    [dismissableMask]="true"
     [draggable]="false"
     [resizable]="false"
     [style]="{ width: '90vw', maxWidth: '600px' }"

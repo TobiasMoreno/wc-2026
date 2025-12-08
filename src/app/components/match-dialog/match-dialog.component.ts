@@ -39,6 +39,12 @@ export class MatchDialogComponent {
   
   constructor(public worldCupService: WorldCupService) {}
 
+  onVisibleChange(value: boolean): void {
+    // Este método se llama cuando PrimeNG cambia el valor de visible
+    // Emitimos el cambio al componente padre
+    this.visibleChange.emit(value);
+  }
+
   canBet = computed(() => {
     const currentMatch = this.match();
     return currentMatch ? canBetOnMatch(currentMatch) : false;
