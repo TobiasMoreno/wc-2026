@@ -40,6 +40,27 @@
         }
       </div>
 
+      <!-- Mensaje de error al guardar -->
+      @if (saveError()) {
+        <p-message 
+          severity="error" 
+          [text]="saveError()!">
+        </p-message>
+      }
+
+      <!-- Mensaje de advertencia si no se puede apostar -->
+      @if (!canBet()) {
+        <p-message 
+          severity="warn" 
+          [text]="'Las apuestas se cierran 1 hora antes del partido. Ya no es posible realizar apuestas para este partido.'">
+        </p-message>
+      } @else if (bettingDeadlineTime()) {
+        <p-message 
+          severity="info" 
+          [text]="'Tiempo restante para apostar: ' + bettingDeadlineTime()">
+        </p-message>
+      }
+
       <!-- Formulario de resultado -->
       <div class="flex flex-col gap-4">
         <h3 class="text-lg font-semibold">Resultado</h3>
@@ -54,6 +75,7 @@
               [min]="0"
               [max]="20"
               [placeholder]="'Goles'"
+              [disabled]="!canBet()"
               styleClass="w-full">
             </p-inputNumber>
           </div>
@@ -69,6 +91,7 @@
               [min]="0"
               [max]="20"
               [placeholder]="'Goles'"
+              [disabled]="!canBet()"
               styleClass="w-full">
             </p-inputNumber>
           </div>
@@ -85,6 +108,7 @@
                 [min]="0"
                 [max]="10"
                 [placeholder]="'Penales'"
+                [disabled]="!canBet()"
                 styleClass="w-full">
               </p-inputNumber>
             </div>
@@ -99,6 +123,7 @@
                 [min]="0"
                 [max]="10"
                 [placeholder]="'Penales'"
+                [disabled]="!canBet()"
                 styleClass="w-full">
               </p-inputNumber>
             </div>
@@ -115,8 +140,9 @@
         (onClick)="onHide()">
       </p-button>
       <p-button 
-        label="Guardar" 
-        icon="pi pi-check" 
+        [label]="saving() ? 'Guardando...' : 'Guardar'" 
+        [icon]="saving() ? 'pi pi-spin pi-spinner' : 'pi pi-check'" 
+        [disabled]="!canBet() || saving()"
         (onClick)="saveResult()">
       </p-button>
     </ng-template>

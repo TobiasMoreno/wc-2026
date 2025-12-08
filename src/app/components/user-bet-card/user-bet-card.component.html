@@ -1,0 +1,81 @@
+<p-card [style]="{ 'margin-bottom': '1rem' }">
+  <div class="flex flex-col gap-4">
+    <!-- Información del partido -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <!-- Equipos -->
+      <div class="flex-1 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <!-- Equipo Local -->
+        <div class="flex items-center gap-3 flex-1">
+          <img src="{{ userBet().match.homeTeam.flag }}" alt="{{ userBet().match.homeTeam.name }}" class="w-12 h-12 rounded-full">
+          <span class="font-semibold text-lg">{{ userBet().match.homeTeam.name }}</span>
+        </div>
+
+        <!-- Resultado Real -->
+        <div class="flex flex-col items-center gap-1">
+          <span class="text-2xl font-bold" [ngClass]="getMatchStatusClass()">
+            {{ getActualScoreDisplay() }}
+          </span>
+          <span class="text-xs text-gray-500" [ngClass]="getMatchStatusClass()">
+            {{ userBet().match.status === 'finished' ? 'Finalizado' : userBet().match.status === 'live' ? 'En vivo' : 'Programado' }}
+          </span>
+        </div>
+
+        <!-- Equipo Visitante -->
+        <div class="flex items-center gap-3 flex-1 justify-end">
+          <span class="font-semibold text-lg text-right">{{ userBet().match.awayTeam.name }}</span>
+          <img src="{{ userBet().match.awayTeam.flag }}" alt="{{ userBet().match.awayTeam.name }}" class="w-12 h-12 rounded-full">
+        </div>
+      </div>
+    </div>
+
+    <!-- Tu apuesta -->
+    <div class="flex flex-col gap-2 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+      <div class="flex items-center justify-between">
+        <span class="font-semibold text-blue-700 dark:text-blue-300">
+          <i class="pi pi-ticket mr-2"></i>
+          Tu Apuesta:
+        </span>
+        <p-badge 
+          [value]="getBetStatusBadge().label" 
+          [severity]="getBetStatusBadge().severity">
+        </p-badge>
+      </div>
+      <div class="flex items-center justify-center gap-4">
+        <span class="text-3xl font-bold text-blue-700 dark:text-blue-300">
+          {{ getUserBetDisplay() }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Información adicional y acciones -->
+    <div class="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
+      <div class="flex flex-col gap-1 text-sm text-gray-600">
+        <div class="flex items-center gap-2">
+          <i class="pi pi-calendar"></i>
+          <span>{{ worldCupService.formatDate(userBet().match.dateTime) }}</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <i class="pi pi-map-marker"></i>
+          <span>{{ userBet().match.stadium.name }}, {{ userBet().match.stadium.city }}</span>
+        </div>
+        @if (userBet().match.group) {
+          <div class="flex items-center gap-2">
+            <i class="pi pi-list"></i>
+            <span>Grupo {{ userBet().match.group }}</span>
+          </div>
+        }
+      </div>
+
+      @if (showDetails()) {
+        <p-button 
+          label="Ver detalles" 
+          icon="pi pi-eye" 
+          [outlined]="true"
+          size="small"
+          (onClick)="handleViewDetails()">
+        </p-button>
+      }
+    </div>
+  </div>
+</p-card>
+

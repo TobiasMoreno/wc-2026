@@ -1,5 +1,6 @@
 import { ApiMatch, ApiTeam } from '../models/api.model';
 import { Match, Team, Stadium, Phase } from '../models';
+import { ApiUserMatchResult, UserMatchResult } from '../models/user-match-result.model';
 
 /**
  * Mapea la fase del backend al tipo Phase del frontend
@@ -134,5 +135,24 @@ export function mapApiMatchToMatch(apiMatch: ApiMatch): Match {
  */
 export function mapApiMatchesToMatches(apiMatches: ApiMatch[]): Match[] {
   return apiMatches.map(mapApiMatchToMatch);
+}
+
+/**
+ * Convierte ApiUserMatchResult del backend a UserMatchResult del frontend
+ */
+export function mapApiUserMatchResultToUserMatchResult(apiResult: ApiUserMatchResult): UserMatchResult {
+  return {
+    id: apiResult.id,
+    match: mapApiMatchToMatch(apiResult.match),
+    homeScore: apiResult.homeScore,
+    awayScore: apiResult.awayScore
+  };
+}
+
+/**
+ * Convierte un array de ApiUserMatchResult a UserMatchResult[]
+ */
+export function mapApiUserMatchResultsToUserMatchResults(apiResults: ApiUserMatchResult[]): UserMatchResult[] {
+  return apiResults.map(mapApiUserMatchResultToUserMatchResult);
 }
 

@@ -96,6 +96,51 @@
           </div>
         }
       </p-tabPanel>
+
+      <!-- Tab Mis Apuestas -->
+      <p-tabPanel header="Mis Apuestas">
+        @if (loadingBets()) {
+          <div class="flex justify-center items-center py-20">
+            <div class="text-center">
+              <p-progressSpinner></p-progressSpinner>
+              <p class="mt-4 text-gray-600 dark:text-gray-400">
+                Cargando tus apuestas...
+              </p>
+            </div>
+          </div>
+        } @else if (betsError()) {
+          <div class="mb-6">
+            <p-message severity="error" [text]="betsError() || 'Error desconocido'"></p-message>
+            <div class="mt-4 text-center">
+              <p-button 
+                label="Reintentar" 
+                icon="pi pi-refresh"
+                (onClick)="loadUserBets()">
+              </p-button>
+            </div>
+          </div>
+        } @else if (userBets().length > 0) {
+          <div class="flex flex-col gap-4">
+            @for (userBet of userBets(); track userBet.id) {
+              <app-user-bet-card
+                [userBet]="userBet"
+                [showDetails]="true"
+                (onViewDetails)="onViewBetDetails($event)">
+              </app-user-bet-card>
+            }
+          </div>
+        } @else {
+          <div class="text-center py-12">
+            <i class="pi pi-ticket text-4xl text-gray-400 mb-4"></i>
+            <p class="text-gray-600 dark:text-gray-400 mb-2">
+              Aún no has realizado ninguna apuesta.
+            </p>
+            <p class="text-sm text-gray-500 dark:text-gray-500">
+              Selecciona un partido y haz tu apuesta antes de que se cierre el plazo (1 hora antes del partido).
+            </p>
+          </div>
+        }
+      </p-tabPanel>
       </p-tabView>
 
       <!-- Panel de filtros -->
@@ -110,7 +155,8 @@
         <app-match-dialog
           [visible]="dialogVisible()"
           [match]="selectedMatch()!"
-          (visibleChange)="onDialogVisibilityChange($event)">
+          (visibleChange)="onDialogVisibilityChange($event)"
+          (betSaved)="onBetSaved()">
         </app-match-dialog>
       }
     }

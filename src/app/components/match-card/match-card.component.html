@@ -4,9 +4,7 @@
     <div class="flex-1 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
       <!-- Equipo Local -->
       <div class="flex items-center gap-3 flex-1">
-        <div class="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center text-xs font-bold">
-          {{ match().homeTeam.code }}
-        </div>
+        <img src="{{ match().homeTeam.flag }}" alt="{{ match().homeTeam.name }}" class="w-12 h-12 rounded-full">
         <span class="font-semibold text-lg">{{ match().homeTeam.name }}</span>
       </div>
 
@@ -23,9 +21,7 @@
       <!-- Equipo Visitante -->
       <div class="flex items-center gap-3 flex-1 justify-end">
         <span class="font-semibold text-lg text-right">{{ match().awayTeam.name }}</span>
-        <div class="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center text-xs font-bold">
-          {{ match().awayTeam.code }}
-        </div>
+        <img src="{{ match().awayTeam.flag }}" alt="{{ match().awayTeam.name }}" class="w-12 h-12 rounded-full">
       </div>
     </div>
 

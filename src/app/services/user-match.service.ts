@@ -3,6 +3,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { ApiResponse } from '../models/api.model';
+import { ApiUserMatchResult } from '../models/user-match-result.model';
 import { AuthService } from './auth.service';
 
 @Injectable({
@@ -26,8 +27,8 @@ export class UserMatchService {
     return headers;
   }
 
-  getUserMatchResults(): Observable<ApiResponse<any[]>> {
-    return this.http.get<ApiResponse<any[]>>(`${this.apiUrl}/user/matches/results`, {
+  getUserMatchResults(): Observable<ApiResponse<ApiUserMatchResult[]>> {
+    return this.http.get<ApiResponse<ApiUserMatchResult[]>>(`${this.apiUrl}/user/matches/results`, {
       headers: this.getHeaders()
     });
   }

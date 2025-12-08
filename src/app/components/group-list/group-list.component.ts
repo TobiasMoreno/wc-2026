@@ -49,10 +49,6 @@ export class GroupListComponent {
       result.push({ group: 'Todos los Partidos', matches: ungroupedMatches });
     }
     
-    console.log('GroupList - Groups created:', result.length, result.map(g => g.group));
-    console.log('GroupList - Total matches:', this.matches().length);
-    console.log('GroupList - Ungrouped matches:', ungroupedMatches.length);
-    
     return result;
   });
 

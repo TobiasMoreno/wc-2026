@@ -7,13 +7,16 @@ import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { MessageModule } from 'primeng/message';
 import { Match, Phase } from '../../models';
 import { MatchService } from '../../services/match.service';
+import { UserMatchService } from '../../services/user-match.service';
 import { FiltersPanelComponent } from '../filters-panel/filters-panel.component';
 import { GroupListComponent } from '../group-list/group-list.component';
 import { KnockoutBracketComponent } from '../knockout-bracket/knockout-bracket.component';
 import { MatchDialogComponent } from '../match-dialog/match-dialog.component';
 import { MatchCardComponent } from "../match-card/match-card.component";
+import { UserBetCardComponent } from '../user-bet-card/user-bet-card.component';
 import { HeaderService } from '../../services/header.service';
-import { mapApiMatchesToMatches } from '../../mappers/match.mapper';
+import { mapApiMatchesToMatches, mapApiUserMatchResultsToUserMatchResults } from '../../mappers/match.mapper';
+import { UserMatchResult } from '../../models/user-match-result.model';
 
 @Component({
   selector: 'app-worldcup-page',
@@ -29,13 +32,15 @@ import { mapApiMatchesToMatches } from '../../mappers/match.mapper';
     GroupListComponent,
     KnockoutBracketComponent,
     MatchDialogComponent,
-    MatchCardComponent
+    MatchCardComponent,
+    UserBetCardComponent
 ],
   templateUrl: './worldcup-page.component.html',
   styleUrl: './worldcup-page.component.css'
 })
 export class WorldcupPageComponent implements OnInit {
   private matchService = inject(MatchService);
+  private userMatchService = inject(UserMatchService);
   private headerService = inject(HeaderService);
 
   // Estados
@@ -50,6 +55,11 @@ export class WorldcupPageComponent implements OnInit {
 
   // Partidos cargados del backend
   allMatches = signal<Match[]>([]);
+
+  // Apuestas del usuario
+  userBets = signal<UserMatchResult[]>([]);
+  loadingBets = signal<boolean>(false);
+  betsError = signal<string | null>(null);
 
   // Filtros activos
   activeFilters = signal<{
@@ -138,6 +148,7 @@ export class WorldcupPageComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadMatches();
+    this.loadUserBets();
   }
 
   loadMatches(): void {
@@ -198,6 +209,41 @@ export class WorldcupPageComponent implements OnInit {
 
   toggleViewMode(): void {
     this.viewMode.set(this.viewMode() === 'accordion' ? 'bracket' : 'accordion');
+  }
+
+  loadUserBets(): void {
+    this.loadingBets.set(true);
+    this.betsError.set(null);
+
+    this.userMatchService.getUserMatchResults().subscribe({
+      next: (response) => {
+        if (response.success && response.data) {
+          const userBets = mapApiUserMatchResultsToUserMatchResults(response.data);
+          this.userBets.set(userBets);
+        } else {
+          this.betsError.set(response.message || 'Error al cargar las apuestas');
+        }
+        this.loadingBets.set(false);
+      },
+      error: (err) => {
+        console.error('Error loading user bets:', err);
+        // No mostrar error si es 401 (no autenticado) o 403 (no autorizado)
+        if (err.status !== 401 && err.status !== 403) {
+          this.betsError.set(err.error?.message || 'Error al conectar con el servidor');
+        }
+        this.loadingBets.set(false);
+      }
+    });
+  }
+
+  onViewBetDetails(userBet: UserMatchResult): void {
+    this.selectedMatch.set(userBet.match);
+    this.dialogVisible.set(true);
+  }
+
+  onBetSaved(): void {
+    // Recargar apuestas después de guardar una nueva
+    this.loadUserBets();
   }
 }
 
