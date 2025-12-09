@@ -1,0 +1,98 @@
+<p-dialog 
+  [visible]="visible()" 
+  [modal]="true"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '90vw', maxWidth: '600px' }"
+  [styleClass]="'admin-match-dialog'"
+  [contentStyle]="{ overflow: 'visible' }"
+  (onHide)="onHide()"
+  header="Editar Resultado del Partido">
+  
+  @if (match()) {
+    <div class="flex flex-col gap-6 p-2">
+      <!-- Información del partido -->
+      <div class="flex flex-col gap-3 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+        <div class="flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3 flex-1 min-w-0">
+            <img [src]="match()!.homeTeam.flag" [alt]="match()!.homeTeam.name" class="w-10 h-10 rounded-full shrink-0">
+            <span class="font-semibold truncate">{{ match()!.homeTeam.name }}</span>
+          </div>
+          <span class="text-gray-400 font-semibold shrink-0">VS</span>
+          <div class="flex items-center gap-3 flex-1 min-w-0 justify-end">
+            <span class="font-semibold truncate">{{ match()!.awayTeam.name }}</span>
+            <img [src]="match()!.awayTeam.flag" [alt]="match()!.awayTeam.name" class="w-10 h-10 rounded-full shrink-0">
+          </div>
+        </div>
+        <div class="text-sm text-gray-600 dark:text-gray-400">
+          <div class="flex items-center gap-2">
+            <i class="pi pi-map-marker"></i>
+            <span>{{ match()!.stadium.name }}, {{ match()!.stadium.city }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Formulario de resultados -->
+      <div class="flex flex-col gap-4">
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex-1 flex flex-col gap-2 min-w-0">
+            <label class="text-sm font-medium text-gray-700 dark:text-gray-300">
+              {{ match()!.homeTeam.name }}
+            </label>
+            <p-inputNumber
+              [(ngModel)]="homeScore"
+              [min]="0"
+              [max]="50"
+              [showButtons]="true"
+              placeholder="0"
+              [style]="{ width: '100%' }"
+              [disabled]="saving()">
+            </p-inputNumber>
+          </div>
+
+          <span class="text-3xl font-bold text-gray-400 mt-7 shrink-0">-</span>
+
+          <div class="flex-1 flex flex-col gap-2 min-w-0">
+            <label class="text-sm font-medium text-gray-700 dark:text-gray-300">
+              {{ match()!.awayTeam.name }}
+            </label>
+            <p-inputNumber
+              [(ngModel)]="awayScore"
+              [min]="0"
+              [max]="50"
+              [showButtons]="true"
+              placeholder="0"
+              [style]="{ width: '100%' }"
+              [disabled]="saving()">
+            </p-inputNumber>
+          </div>
+        </div>
+
+        @if (error(); as errorMsg) {
+          <p-message severity="error" [text]="errorMsg"></p-message>
+        }
+      </div>
+    </div>
+  }
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2">
+      <p-button 
+        label="Cancelar" 
+        [outlined]="true"
+        [disabled]="saving()"
+        (onClick)="onHide()">
+      </p-button>
+      <p-button 
+        label="Guardar Resultado" 
+        icon="pi pi-save"
+        [loading]="saving()"
+        [disabled]="saving() || homeScore === null || awayScore === null"
+        (onClick)="saveResult()">
+      </p-button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+

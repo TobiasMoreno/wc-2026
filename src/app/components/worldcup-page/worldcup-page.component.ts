@@ -17,6 +17,7 @@ import { UserBetCardComponent } from '../user-bet-card/user-bet-card.component';
 import { RankingComponent } from '../ranking/ranking.component';
 import { UserBetsComponent } from '../user-bets/user-bets.component';
 import { GroupStandingsComponent } from '../group-standings/group-standings.component';
+import { AdminMatchResultDialogComponent } from '../admin-match-result-dialog/admin-match-result-dialog.component';
 import { HeaderService } from '../../services/header.service';
 import { mapApiMatchesToMatches, mapApiUserMatchResultsToUserMatchResults } from '../../mappers/match.mapper';
 import { UserMatchResult } from '../../models/user-match-result.model';
@@ -38,7 +39,8 @@ import { UserMatchResult } from '../../models/user-match-result.model';
     MatchCardComponent,
     RankingComponent,
     UserBetsComponent,
-    GroupStandingsComponent
+    GroupStandingsComponent,
+    AdminMatchResultDialogComponent
 ],
   templateUrl: './worldcup-page.component.html',
   styleUrl: './worldcup-page.component.css'
@@ -55,6 +57,8 @@ export class WorldcupPageComponent implements OnInit {
   filtersVisible = signal<boolean>(false);
   selectedMatch = signal<Match | null>(null);
   dialogVisible = signal<boolean>(false);
+  adminResultDialogVisible = signal<boolean>(false);
+  selectedMatchForEdit = signal<Match | null>(null);
   
   viewMode = signal<'accordion' | 'bracket'>('accordion');
 
@@ -238,6 +242,18 @@ export class WorldcupPageComponent implements OnInit {
 
   onBetSaved(): void {
     // Recargar apuestas después de guardar una nueva
+    this.loadUserBets();
+  }
+
+  onEditResult(match: Match): void {
+    this.selectedMatchForEdit.set(match);
+    this.adminResultDialogVisible.set(true);
+  }
+
+  onResultUpdated(): void {
+    // Recargar partidos después de actualizar un resultado
+    this.loadMatches();
+    // También recargar apuestas por si cambió algún puntaje
     this.loadUserBets();
   }
 }

@@ -43,5 +43,13 @@ export class MatchService {
       headers: this.getHeaders()
     });
   }
+
+  updateMatchResult(matchId: number, homeScore: number, awayScore: number): Observable<ApiResponse<ApiMatch>> {
+    return this.http.put<ApiResponse<ApiMatch>>(
+      `${this.apiUrl}/matches/${matchId}/result`,
+      { homeScore, awayScore },
+      { headers: this.getHeaders() }
+    );
+  }
 }
 

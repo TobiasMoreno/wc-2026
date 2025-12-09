@@ -3,11 +3,17 @@ import { Match } from '../models/match.model';
 /**
  * Verifica si se puede apostar en un partido
  * Las apuestas se cierran 1 hora antes del inicio del partido
+ * No se puede apostar si el partido ya tiene resultado
  * @param match El partido a verificar
- * @returns true si se puede apostar, false si ya pasó el deadline
+ * @returns true si se puede apostar, false si ya pasó el deadline o tiene resultado
  */
 export function canBetOnMatch(match: Match): boolean {
   if (!match.dateTime) {
+    return false;
+  }
+
+  // Si el partido ya tiene resultado, no se puede apostar
+  if (match.result && match.result.homeScore !== null && match.result.awayScore !== null) {
     return false;
   }
 

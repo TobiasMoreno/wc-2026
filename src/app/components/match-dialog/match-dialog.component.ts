@@ -50,6 +50,18 @@ export class MatchDialogComponent {
     return currentMatch ? canBetOnMatch(currentMatch) : false;
   });
 
+  hasResult = computed(() => {
+    const currentMatch = this.match();
+    return currentMatch?.result?.homeScore !== null && currentMatch?.result?.awayScore !== null;
+  });
+
+  bettingDisabledMessage = computed(() => {
+    if (this.hasResult()) {
+      return 'No se puede modificar la apuesta porque el partido ya tiene un resultado final.';
+    }
+    return 'Las apuestas se cierran 1 hora antes del partido. Ya no es posible realizar apuestas para este partido.';
+  });
+
   bettingDeadlineTime = computed(() => {
     const currentMatch = this.match();
     return currentMatch ? getBettingDeadlineTime(currentMatch) : null;

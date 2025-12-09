@@ -1,9 +1,10 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, output, inject } from '@angular/core';
 import { Match } from '../../models';
 import { CommonModule } from '@angular/common';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
 import { WorldCupService } from '../../services/worldcup.service';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-match-card',
@@ -17,8 +18,19 @@ export class MatchCardComponent {
   showDetails = input<boolean>(true);
   
   onViewDetails = output<Match>();
+  onEditResult = output<Match>();
 
+  private authService = inject(AuthService);
+  
   constructor(public worldCupService: WorldCupService) {}
+
+  isAdmin(): boolean {
+    return this.authService.isAdmin();
+  }
+
+  handleEditResult(): void {
+    this.onEditResult.emit(this.match());
+  }
 
   handleViewDetails(): void {
     this.onViewDetails.emit(this.match());

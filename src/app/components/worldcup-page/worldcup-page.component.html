@@ -54,7 +54,8 @@
             @if (groupMatches().length > 0) {
               <app-group-list
                 [matches]="groupMatches()"
-                (onViewDetails)="onViewMatchDetails($event)">
+                (onViewDetails)="onViewMatchDetails($event)"
+                (onEditResult)="onEditResult($event)">
               </app-group-list>
             } @else {
               <div class="text-center py-12">
@@ -86,7 +87,8 @@
               <app-knockout-bracket
                 [matches]="knockoutMatches()"
                 [viewMode]="viewMode()"
-                (onViewDetails)="onViewMatchDetails($event)">
+                (onViewDetails)="onViewMatchDetails($event)"
+                (onEditResult)="onEditResult($event)">
               </app-knockout-bracket>
             } @else {
               <div class="text-center py-12">
@@ -106,7 +108,8 @@
                   <app-match-card
                     [match]="match"
                     [showDetails]="true"
-                    (onViewDetails)="onViewMatchDetails($event)">
+                    (onViewDetails)="onViewMatchDetails($event)"
+                    (onEditResult)="onEditResult($event)">
                   </app-match-card>
                 }
               </div>
@@ -153,6 +156,16 @@
           (visibleChange)="onDialogVisibilityChange($event)"
           (betSaved)="onBetSaved()">
         </app-match-dialog>
+      }
+
+      <!-- Dialog de edición de resultados (solo admin) -->
+      @if (selectedMatchForEdit()) {
+        <app-admin-match-result-dialog
+          [visible]="adminResultDialogVisible()"
+          [match]="selectedMatchForEdit()!"
+          (visibleChange)="adminResultDialogVisible.set($event)"
+          (resultUpdated)="onResultUpdated()">
+        </app-admin-match-result-dialog>
       }
     }
   </div>

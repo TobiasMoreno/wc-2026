@@ -38,15 +38,27 @@
         </div>
       </div>
 
-      @if (showDetails()) {
-        <p-button 
-          label="Ver detalles" 
-          icon="pi pi-eye" 
-          [outlined]="true"
-          size="small"
-          (onClick)="handleViewDetails()">
-        </p-button>
-      }
+      <div class="flex gap-2">
+        @if (showDetails()) {
+          <p-button 
+            label="Ver detalles" 
+            icon="pi pi-eye" 
+            [outlined]="true"
+            size="small"
+            (onClick)="handleViewDetails()">
+          </p-button>
+        }
+        @if (isAdmin()) {
+          <p-button 
+            label="Editar resultado" 
+            icon="pi pi-pencil" 
+            [outlined]="true"
+            severity="warn"
+            size="small"
+            (onClick)="handleEditResult()">
+          </p-button>
+        }
+      </div>
     </div>
   </div>
 </p-card>

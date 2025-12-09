@@ -14,9 +14,14 @@ export class GroupCardComponent {
   match = input.required<Match>();
   
   onViewDetails = output<Match>();
+  onEditResult = output<Match>();
 
   handleViewDetails(match: Match): void {
     this.onViewDetails.emit(match);
+  }
+
+  handleEditResult(match: Match): void {
+    this.onEditResult.emit(match);
   }
 }
 

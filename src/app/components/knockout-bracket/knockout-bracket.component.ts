@@ -19,6 +19,7 @@ export class KnockoutBracketComponent {
   matches = input.required<Match[]>();
   viewMode = input<'accordion' | 'bracket'>('accordion');
   onViewDetails = output<Match>();
+  onEditResult = output<Match>();
 
   phases = PHASES.filter(p => p.id !== 'group');
   
@@ -163,6 +164,10 @@ export class KnockoutBracketComponent {
     if (match.homeTeam.name !== 'Por definir' && match.awayTeam.name !== 'Por definir') {
       this.onViewDetails.emit(match);
     }
+  }
+
+  handleEditResult(match: Match): void {
+    this.onEditResult.emit(match);
   }
 
   getPhaseMatches(phase: Phase): Match[] {

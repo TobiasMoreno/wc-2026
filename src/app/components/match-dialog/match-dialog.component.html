@@ -58,8 +58,8 @@
       <!-- Mensaje de advertencia si no se puede apostar -->
       @if (!canBet()) {
         <p-message 
-          severity="warn" 
-          [text]="'Las apuestas se cierran 1 hora antes del partido. Ya no es posible realizar apuestas para este partido.'">
+          [severity]="hasResult() ? 'error' : 'warn'" 
+          [text]="bettingDisabledMessage()">
         </p-message>
       } @else if (bettingDeadlineTime()) {
         <p-message 

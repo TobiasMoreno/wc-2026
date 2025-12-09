@@ -15,6 +15,7 @@ import { WorldCupService } from '../../services/worldcup.service';
 export class GroupListComponent {
   matches = input.required<Match[]>();
   onViewDetails = output<Match>();
+  onEditResult = output<Match>();
 
   groups = computed(() => {
     const groupsMap = new Map<string, Match[]>();
@@ -56,6 +57,10 @@ export class GroupListComponent {
 
   handleViewDetails(match: Match): void {
     this.onViewDetails.emit(match);
+  }
+
+  handleEditResult(match: Match): void {
+    this.onEditResult.emit(match);
   }
 }
 

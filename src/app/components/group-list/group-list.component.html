@@ -8,7 +8,8 @@
         @for (match of groupData.matches; track match.id) {
           <app-group-card 
             [match]="match"
-            (onViewDetails)="handleViewDetails($event)">
+            (onViewDetails)="handleViewDetails($event)"
+            (onEditResult)="handleEditResult($event)">
           </app-group-card>
         }
       </div>

@@ -1,0 +1,25 @@
+/* Estilos específicos para el diálogo de edición de resultados */
+::ng-deep .admin-match-dialog {
+  .p-dialog-content {
+    padding: 1.5rem;
+    overflow-y: auto;
+    max-height: calc(100vh - 200px);
+  }
+
+  .p-dialog-header {
+    padding: 1.25rem 1.5rem;
+  }
+
+  .p-dialog-footer {
+    padding: 1rem 1.5rem;
+  }
+
+  .p-inputnumber {
+    width: 100%;
+  }
+
+  .p-inputnumber-input {
+    width: 100%;
+  }
+}
+
