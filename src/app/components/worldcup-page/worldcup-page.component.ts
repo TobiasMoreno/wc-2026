@@ -16,6 +16,7 @@ import { MatchCardComponent } from "../match-card/match-card.component";
 import { UserBetCardComponent } from '../user-bet-card/user-bet-card.component';
 import { RankingComponent } from '../ranking/ranking.component';
 import { UserBetsComponent } from '../user-bets/user-bets.component';
+import { GroupStandingsComponent } from '../group-standings/group-standings.component';
 import { HeaderService } from '../../services/header.service';
 import { mapApiMatchesToMatches, mapApiUserMatchResultsToUserMatchResults } from '../../mappers/match.mapper';
 import { UserMatchResult } from '../../models/user-match-result.model';
@@ -36,7 +37,8 @@ import { UserMatchResult } from '../../models/user-match-result.model';
     MatchDialogComponent,
     MatchCardComponent,
     RankingComponent,
-    UserBetsComponent
+    UserBetsComponent,
+    GroupStandingsComponent
 ],
   templateUrl: './worldcup-page.component.html',
   styleUrl: './worldcup-page.component.css'

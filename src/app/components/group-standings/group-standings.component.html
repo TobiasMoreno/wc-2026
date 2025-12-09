@@ -1,0 +1,66 @@
+<div class="group-standings-container">
+  @if (groupStandings().length === 0) {
+    <div class="text-center py-12">
+      <i class="pi pi-info-circle text-4xl text-gray-400 mb-4"></i>
+      <p class="text-gray-600 dark:text-gray-400">
+        No hay grupos disponibles para mostrar.
+      </p>
+    </div>
+  } @else {
+    <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+      @for (groupData of groupStandings(); track groupData.group) {
+        <div class="group-table-container">
+          <h3 class="group-title">Grupo {{ groupData.group }}</h3>
+          <div class="table-wrapper">
+            <table class="standings-table">
+              <thead>
+                <tr>
+                  <th class="team-col">Equipo</th>
+                  <th>PJ</th>
+                  <th>G</th>
+                  <th>E</th>
+                  <th>P</th>
+                  <th>GF</th>
+                  <th>GC</th>
+                  <th>DG</th>
+                  <th>Pts</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (standing of groupData.standings; track standing.team.id; let i = $index) {
+                  <tr [class.top-position]="i < 2">
+                    <td class="team-cell">
+                      <div class="team-info">
+                        <span class="team-position">{{ i + 1 }}</span>
+                        @if (standing.team.flag) {
+                          <img 
+                            [src]="standing.team.flag" 
+                            [alt]="standing.team.name"
+                            class="team-flag"
+                            onerror="this.style.display='none'">
+                        }
+                        <span class="team-name">{{ standing.team.name }}</span>
+                      </div>
+                    </td>
+                    <td>{{ standing.played }}</td>
+                    <td>{{ standing.wins }}</td>
+                    <td>{{ standing.draws }}</td>
+                    <td>{{ standing.losses }}</td>
+                    <td>{{ standing.goalsFor }}</td>
+                    <td>{{ standing.goalsAgainst }}</td>
+                    <td [class.positive]="standing.goalDifference > 0" 
+                        [class.negative]="standing.goalDifference < 0">
+                      {{ standing.goalDifference > 0 ? '+' : '' }}{{ standing.goalDifference }}
+                    </td>
+                    <td class="points-cell">{{ standing.points }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
+

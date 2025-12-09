@@ -42,6 +42,7 @@
       <p-tabs value="3">
         <p-tablist>
           <p-tab value="0">Fase de Grupos</p-tab>
+          <p-tab value="5">Tablas de Grupos</p-tab>
           <p-tab value="1">Fase Eliminatoria</p-tab>
           <p-tab value="2">Todos los Partidos</p-tab>
           <p-tab value="3">Mis Apuestas</p-tab>
@@ -60,6 +61,20 @@
                 <i class="pi pi-info-circle text-4xl text-gray-400 mb-4"></i>
                 <p class="text-gray-600 dark:text-gray-400">
                   No se encontraron partidos con los filtros aplicados.
+                </p>
+              </div>
+            }
+          </p-tabpanel>
+
+          <!-- Tab Tablas de Grupos -->
+          <p-tabpanel value="5">
+            @if (groupMatches().length > 0) {
+              <app-group-standings [matches]="groupMatches()"></app-group-standings>
+            } @else {
+              <div class="text-center py-12">
+                <i class="pi pi-info-circle text-4xl text-gray-400 mb-4"></i>
+                <p class="text-gray-600 dark:text-gray-400">
+                  No hay partidos de grupos disponibles para mostrar las tablas.
                 </p>
               </div>
             }
